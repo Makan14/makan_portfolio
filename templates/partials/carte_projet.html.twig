@@ -8,13 +8,18 @@
 {% set cheminImage = projet.image ? asset('uploads/projets/' ~ projet.image) : null %}
 {% set adresse = projet.lien ?: path('app_projet_detail', {slug: projet.slug}) %}
 
-<article class="carte-projet apparition" data-categorie-projet="{{ projet.categorie.value }}">
+{% set slugsIsotopes = projet.isotopes|map(isotope => isotope.slug)|join(' ') %}
+{# Un projet peut porter plusieurs isotopes : le filtre JavaScript les compare
+   tous, d'où la liste séparée par des espaces. #}
+<article class="carte-projet apparition"
+         data-section-filtrable="filtres-projets"
+         data-isotope="{{ slugsIsotopes }}">
     <a class="carte-projet__image" href="{{ adresse }}"
        aria-label="{{ 'projets.ouvrir'|trans({'%nom%': projet.nom}) }}">
         {% if cheminImage %}
             <img src="{{ cheminImage }}" alt="{{ 'projets.image_de'|trans({'%nom%': projet.nom}) }}" loading="lazy" width="640" height="400">
         {% else %}
-            <span class="carte-projet__image-vide">{{ projet.categorie.label()|trans }}</span>
+            <span class="carte-projet__image-vide">{{ projet.nomsIsotopes ?: 'projets.nouveau'|trans }}</span>
         {% endif %}
     </a>
 
@@ -24,7 +29,9 @@
     </div>
 
     <div class="carte-projet__pied">
-        <span class="carte-projet__categorie">{{ projet.categorie.label()|trans }}</span>
+        {% if projet.isotopes is not empty %}
+            <span class="carte-projet__categorie">{{ projet.nomsIsotopes }}</span>
+        {% endif %}
         <a class="bouton-projet" href="{{ adresse }}">
             {{ 'projets.voir'|trans }}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

@@ -13,7 +13,9 @@
 
             <header class="fiche__entete">
                 <h1 class="fiche__titre">{{ projet.nom }}</h1>
-                <span class="fiche__categorie">{{ projet.categorie.label()|trans }}</span>
+                {% if projet.isotopes is not empty %}
+                    <span class="fiche__categorie">{{ projet.nomsIsotopes }}</span>
+                {% endif %}
             </header>
 
             {% if projet.image %}

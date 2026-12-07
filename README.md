@@ -14,7 +14,9 @@ permettant de gérer tout le contenu sans toucher au code.
 6. [Structure du projet](#structure-du-projet)
 7. [Modifier les textes, les icônes et la navigation](#modifier-les-textes-les-icônes-et-la-navigation)
 8. [Tests](#tests)
-9. [Cinq passes de vérification avant production](#cinq-passes-de-vérification-avant-production)
+9. [Isotopes : filtres des projets](#isotopes--filtres-des-projets)
+10. [Publier le projet sur GitHub](#publier-le-projet-sur-github)
+11. [Cinq passes de vérification avant production](#cinq-passes-de-vérification-avant-production)
 
 ## Fonctionnalités
 
@@ -232,6 +234,32 @@ portfolio/
 └─ translations/           messages.fr.yaml, messages.en.yaml
 ```
 
+## Isotopes : filtres des projets
+
+Les isotopes classent uniquement les projets et alimentent les filtres de la section « Projets »
+sur l'accueil. Leur gestion apparaît **sous la liste des projets** dans **Espace privé → Projets**.
+
+1. Cliquer sur **Nouvel isotope** sous le descriptif : saisir le nom (« Data visualisation ») et
+   l'ordre d'apparition. L'adresse se calcule seule (`data-visualisation`).
+2. **Projets → Nouveau projet / Modifier → Isotopes** : cocher un ou plusieurs isotopes.
+   Les boutons de filtre et leurs compteurs apparaissent sur le site.
+3. Les compétences ne sont pas classées par isotope et ne possèdent pas de filtre.
+
+Le bouton **Nouveau projet** est placé sous le descriptif de la page Projets, aligné à gauche.
+
+| Action | Effet |
+| --- | --- |
+| Renommer | le libellé du filtre change, les projets restent rattachés |
+| Changer l'ordre | le bouton se déplace parmi les autres |
+| Supprimer | le bouton disparaît, **aucun projet n'est supprimé** : les projets concernés perdent seulement cette étiquette |
+
+Notes techniques :
+
+- entité `App\Entity\Isotope` (table `isotope`) et relation plusieurs-à-plusieurs `projet_isotope` ;
+- filtre `?isotope=` pour les projets ;
+- la migration `Version20261207031133` renomme les catégories de projets en isotopes et
+  `Version20261207040000` retire leur association aux compétences.
+
 ## Gérer les fichiers images (écran Logos)
 
 L'écran **Logos** centralise toutes les images du site, rangées en trois catégories :
@@ -379,6 +407,70 @@ Changer la langue des textes de l'accueil ou d'un lien de navigation :
 Les libellés, aides et exemples des formulaires utilisent des clés (`champ.…`) : ils suivent
 donc la langue choisie, y compris à l'intérieur du back-office.
 
+## Publier le projet sur GitHub
+
+Le dépôt ne doit contenir que le code : `vendor/`, `var/`, `.env.local` et les fichiers envoyés
+depuis le back-office sont déjà exclus par `.gitignore`.
+
+### 1. Créer le dépôt
+
+Sur GitHub : **New repository**, nom `makan-portfolio`, visibilité au choix
+(public ou privé), **sans** cocher « Add a README » ni « .gitignore ».
+
+### 2. Envoyer le code
+
+Dans le dossier du projet, avec Git installé (Git for Windows) :
+
+```bash
+git init
+git add .
+git commit -m "Portfolio Symfony : accueil, projets, compétences et espace privé"
+git branch -M main
+git remote add origin https://github.com/VOTRE_COMPTE/makan-portfolio.git
+git push -u origin main
+```
+
+### 3. Vérifier avant de publier
+
+```bash
+git status --short
+```
+
+Aucune ligne ne doit mentionner `vendor/`, `var/`, `.env.local` ou vos images envoyées. Le
+fichier `.env` est publié : il ne contient que des valeurs neutres (`root` sans mot de passe),
+les vraies valeurs restant dans `.env.local`.
+
+### 4. Récupérer le projet ailleurs
+
+```bash
+git clone https://github.com/VOTRE_COMPTE/makan-portfolio.git
+cd makan-portfolio
+composer install
+cp .env.local.example .env.local     # puis renseigner les valeurs
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load  # facultatif : données de démonstration
+php -S localhost:8000 -t public public/routeur-dev.php
+```
+
+### 5. Vérification automatique
+
+`.github/workflows/tests.yml` lance à chaque envoi la suite PHPUnit, `lint:twig` et `lint:yaml`
+sur une base MySQL vierge : l'onglet **Actions** du dépôt affiche un ✅ vert, ou le détail de
+l'échec.
+
+### 6. Mettre à jour le dépôt
+
+```bash
+git add .
+git commit -m "Description du changement"
+git push
+```
+
+> Un mot de passe d'application Gmail ou une vraie clé ne doit jamais être enregistré dans un
+> fichier suivi par Git. Si cela arrive, changer la clé immédiatement : l'historique conserve
+> tout ce qui a été envoyé.
+
 ## Tests
 
 La base de test est séparée (`portfolio_test`). Elle se crée une seule fois :
@@ -397,7 +489,7 @@ php bin/phpunit
 Résultat attendu :
 
 ```text
-OK (50 tests, 286 assertions)
+OK (57 tests, 328 assertions)
 ```
 
 ## Cinq passes de vérification avant production

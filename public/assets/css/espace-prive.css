@@ -152,6 +152,28 @@
     margin-top: 0.3rem;
 }
 
+.entete-section__action {
+    display: inline-flex;
+    margin-top: var(--espace-s);
+}
+
+.panneau-isotopes .panneau__entete {
+    align-items: flex-start;
+}
+
+.panneau-isotopes .panneau__texte {
+    margin-top: 0.3rem;
+}
+
+.panneau-isotopes__intro .bouton-principal {
+    display: inline-flex;
+    margin-top: var(--espace-s);
+}
+
+.panneau-isotopes .panneau__note {
+    margin-top: var(--espace-s);
+}
+
 /* -------------------------------------------------------------------------
    4. Statistiques et panneaux
    ------------------------------------------------------------------------- */
@@ -471,6 +493,17 @@
     gap: var(--espace-s);
 }
 
+/* Les cartes des réseaux ont un peu plus de largeur pour contenir les URL longues. */
+.grille-logos--reseaux {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 360px));
+}
+
+.grille-logos--reseaux .carte-logo__meta .lien-action {
+    display: block;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 .carte-logo {
     display: flex;
     flex-direction: column;
@@ -787,4 +820,27 @@
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.03em;
+}
+
+/* Cases à cocher d'un choix multiple (catégories d'un projet) : chaque case
+   occupe une ligne, la zone garde l'apparence des autres champs. */
+.champ__saisie:has(> input[type="checkbox"]) {
+    /* Deux colonnes : la case puis son libellé, ligne par ligne. */
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.6rem 0.6rem;
+    padding: 0.9rem 1rem;
+}
+
+.champ__saisie > input[type="checkbox"] {
+    accent-color: var(--couleur-accent, #f08a24);
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-right: 0.55rem;
+    flex: 0 0 auto;
+}
+
+.champ__saisie > label {
+    cursor: pointer;
 }

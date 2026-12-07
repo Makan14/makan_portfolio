@@ -1,7 +1,11 @@
+# Fins de ligne cohérentes entre Windows et Linux/Mac.
 * text=auto eol=lf
+
+# Fichiers binaires : jamais convertis.
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.webp binary
-*.ico binary
-*.zip binary
+*.svg binary
+*.woff2 binary
+*.pdf binary

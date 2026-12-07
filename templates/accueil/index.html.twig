@@ -28,21 +28,22 @@
         <div class="conteneur">
             <h2 class="section__titre apparition">{{ textes.titreProjets|trans({}, 'contenu') }}</h2>
 
-            <div class="filtres" role="group" aria-label="{{ 'projets.filtres'|trans }}">
+            <div class="filtres" id="filtres-projets" role="group" aria-label="{{ 'projets.filtres'|trans }}">
                 <button type="button"
-                        class="filtres__bouton{{ categorie_active == 'tous' ? ' est-actif' : '' }}"
+                        class="filtres__bouton{{ isotope_actif == 'tous' ? ' est-actif' : '' }}"
                         data-filtre="tous"
-                        aria-pressed="{{ categorie_active == 'tous' ? 'true' : 'false' }}">
+                        aria-pressed="{{ isotope_actif == 'tous' ? 'true' : 'false' }}">
                     {{ 'projets.tous'|trans }}
-                    <span class="filtres__compteur">{{ compteurs|reduce((total, nombre) => total + nombre, 0) }}</span>
+                    <span class="filtres__compteur">{{ total_projets }}</span>
                 </button>
-                {% for categorie in categories %}
+                {# Un bouton par isotope créé dans l'espace privé. #}
+                {% for isotope in isotopes %}
                     <button type="button"
-                            class="filtres__bouton{{ categorie_active == categorie.value ? ' est-actif' : '' }}"
-                            data-filtre="{{ categorie.value }}"
-                            aria-pressed="{{ categorie_active == categorie.value ? 'true' : 'false' }}">
-                        {{ categorie.cleTraduction|trans }}
-                        <span class="filtres__compteur">{{ compteurs[categorie.value] ?? 0 }}</span>
+                            class="filtres__bouton{{ isotope_actif == isotope.slug ? ' est-actif' : '' }}"
+                            data-filtre="{{ isotope.slug }}"
+                            aria-pressed="{{ isotope_actif == isotope.slug ? 'true' : 'false' }}">
+                        {{ isotope.nom }}
+                        <span class="filtres__compteur">{{ compteurs[isotope.id] ?? 0 }}</span>
                     </button>
                 {% endfor %}
             </div>

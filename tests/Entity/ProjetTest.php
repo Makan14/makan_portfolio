@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Entity;
 
 use App\Entity\Projet;
-use App\Enum\CategorieProjet;
+use App\Entity\Isotope;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +34,7 @@ class ProjetTest extends TestCase
         $projet = new Projet();
 
         self::assertTrue($projet->isPublie());
-        self::assertSame(CategorieProjet::FULL_STACK, $projet->getCategorie());
+        self::assertCount(0, $projet->getIsotopes());
     }
 
     public function testLaDateDeModificationEstRafraichie(): void

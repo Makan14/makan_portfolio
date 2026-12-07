@@ -34,7 +34,7 @@ accueil:
 
 projets:
     titre: "Projets"
-    filtres: "Filtrer les projets par catégorie"
+    filtres: "Filtrer les projets par isotope"
     tous: "Tous"
     voir: "Voir le projet"
     ouvrir: "Ouvrir le projet %nom%"
@@ -48,6 +48,7 @@ projets:
         full_stack: "Full-Stack"
         appli_mobile: "Appli mobile"
 
+    nouveau: "Projet"
 competences:
     titre: "Compétences"
     intro: "Les technologies que j'utilise au quotidien, du prototype à la mise en production."
@@ -105,7 +106,7 @@ admin:
     projets_texte: "Ajoutez, modifiez ou retirez les projets affichés sur le site."
     nouveau_projet: "Nouveau projet"
     modifier_projet: "Modifier le projet"
-    projet_formulaire_texte: "Renseignez le nom, la description, la catégorie et l'image du projet."
+    projet_formulaire_texte: "Renseignez le nom, la description, les isotopes et l'image du projet."
     competences: "Compétences"
     competences_texte: "Organisez les blocs de compétences et leurs logos."
     nouveau_bloc: "Nouveau bloc"
@@ -162,14 +163,29 @@ admin:
     gerer_logos: "Gérer les logos"
     aucun_logo: "Aucun logo enregistré pour le moment."
     sans_fichier: "Sans image"
-    blocs: "bloc(s)"
     aucun: "Aucun"
+    blocs: "bloc(s)"
 
     nouveau_fichier: "Nouveau fichier"
     categories_fichiers: "Catégories de fichiers"
     toutes_categories: "Toutes"
     aucun_fichier_categorie: "Aucun fichier dans cette catégorie pour le moment."
     fichier_pdf: "PDF"
+    isotopes: "Isotopes"
+    isotopes_texte: "Les isotopes servent de boutons de filtre à la section « Projets ». Gérez-les directement sous la liste des projets."
+    isotopes_texte_court: "Gérez les isotopes utilisés comme filtres sur le site."
+    isotope_texte: "Le nom apparaît sur le bouton de filtre. L'ordre décide de sa place parmi les autres boutons."
+    nouvel_isotope: "Nouvel isotope"
+    modifier_l_isotope: "Modifier l'isotope"
+    aucun_isotope: "Aucun isotope pour le moment : créez le premier, il apparaîtra dans les filtres du site."
+    gerer_les_isotopes: "Gérer les isotopes"
+    note_isotopes: "Supprimer un isotope ne supprime aucun projet : les projets concernés perdent seulement cette étiquette et restent visibles sous leurs autres isotopes."
+    confirmer_suppression_isotope: "Supprimer cet isotope ? Les projets qui le portent resteront en ligne."
+    adresse: "Adresse"
+    publies: "publiés"
+    retour_a_la_liste: "Retour à la liste"
+    utilisation: "Utilisation"
+    projets_minuscule: "projet(s)"
 email:
     titre: "Nouveau message depuis le portfolio"
     entreprise: "Entreprise"
@@ -260,6 +276,13 @@ champ:
     selectionnez_un_ou_plusieurs_fichiers_png_jpg_webp_svg_ou_pdf_8_mo_maximum_par_fichier: "Sélectionnez un ou plusieurs fichiers (PNG, JPG, WebP, SVG ou PDF, 8 Mo maximum par fichier). Chaque fichier est ajouté à la liste des logos et rattaché à ce bloc."
     categorie_fichier: "Catégorie"
     categorie_fichier_aide: "La partie du site à laquelle ce fichier est destiné. Les formats acceptés en dépendent."
+    nom_de_l_isotope: "Nom de l'isotope"
+    exemple_data_visualisation: "Exemple : Data visualisation"
+    ce_nom_apparait_sur_les_boutons_de_filtre: "Ce nom apparaît sur les boutons de filtre du site."
+    ordre_d_affichage_filtre: "Ordre d'affichage"
+    nombres_les_plus_petits_apparaissent_en_premier: "Les nombres les plus petits apparaissent en premier."
+    isotopes: "Isotopes"
+    aide_isotopes: "Cochez un ou plusieurs isotopes : le projet apparaîtra dans chaque filtre choisi. Les isotopes se gèrent sous la liste des projets."
 # Messages de confirmation affichés après une action.
 flash:
     le_bloc_de_competences_a_ete_cree: "Le bloc de compétences a été créé."
@@ -280,6 +303,10 @@ flash:
     compte_cree_vous_pouvez_maintenant_vous_connecte: "Compte créé. Vous pouvez maintenant vous connecter."
     votre_message_a_bien_ete_envoye_une_reponse_vous: "Votre message a bien été envoyé. Une réponse vous sera apportée rapidement."
 
+    l_isotope_a_ete_cree: "L'isotope a été créé."
+    l_isotope_a_ete_modifie: "L'isotope a été modifié."
+    l_isotope_a_ete_supprime: "L'isotope a été supprimé."
+    cet_isotope_existe_deja: "Un isotope porte déjà ce nom."
 # Noms des couleurs proposées pour le titre de l'accueil.
 couleur:
     defaut: "Par défaut (blanc ou noir selon le thème)"

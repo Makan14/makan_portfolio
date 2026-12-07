@@ -1,0 +1,48 @@
+<section class="panneau panneau-isotopes" aria-labelledby="titre-isotopes">
+    <div class="panneau__entete">
+        <div class="panneau-isotopes__intro">
+            <h2 class="panneau__titre" id="titre-isotopes">{{ 'admin.isotopes'|trans }}</h2>
+            <p class="panneau__texte">{{ 'admin.isotopes_texte_court'|trans }}</p>
+            <a class="bouton-principal" href="{{ path('app_admin_isotope_nouvelle', {retour: retour_isotopes}) }}">{{ 'admin.nouvel_isotope'|trans }}</a>
+        </div>
+    </div>
+
+    {% if isotopes is empty %}
+        <p class="panneau__vide">{{ 'admin.aucun_isotope'|trans }}</p>
+    {% else %}
+        <table class="tableau">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'admin.nom'|trans }}</th>
+                    <th scope="col">{{ 'admin.adresse'|trans }}</th>
+                    <th scope="col">{{ 'admin.ordre'|trans }}</th>
+                    <th scope="col">{{ 'admin.utilisation'|trans }}</th>
+                    <th scope="col">{{ 'admin.actions'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for isotope in isotopes %}
+                    <tr>
+                        <td data-etiquette="{{ 'admin.nom'|trans }}">{{ isotope.nom }}</td>
+                        <td data-etiquette="{{ 'admin.adresse'|trans }}"><code>{{ isotope.slug }}</code></td>
+                        <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ isotope.position }}</td>
+                        <td data-etiquette="{{ 'admin.utilisation'|trans }}">
+                            <span class="pastille">{{ compteurs_projets[isotope.id] ?? 0 }} {{ 'admin.projets_minuscule'|trans }}</span>
+                        </td>
+                        <td data-etiquette="{{ 'admin.actions'|trans }}">
+                            <div class="actions-ligne">
+                                <a class="lien-action" href="{{ path('app_admin_isotope_modifier', {slug: isotope.slug, retour: retour_isotopes}) }}">{{ 'admin.modifier'|trans }}</a>
+                                <form method="post" action="{{ path('app_admin_isotope_supprimer', {slug: isotope.slug, retour: retour_isotopes}) }}"
+                                      onsubmit="return confirm('{{ 'admin.confirmer_suppression_isotope'|trans }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('supprimer_isotope_' ~ isotope.slug) }}">
+                                    <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <p class="panneau__note">{{ 'admin.note_isotopes'|trans }}</p>
+</section>

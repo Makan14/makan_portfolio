@@ -7,15 +7,15 @@
         <div>
             <h1 class="entete-section__titre">{{ 'admin.reseaux'|trans }}</h1>
             <p class="entete-section__texte">{{ 'admin.reseaux_texte'|trans }}</p>
+            <a class="bouton-principal entete-section__action" href="{{ path('app_admin_reseau_nouveau') }}">{{ 'admin.nouvelle_icone'|trans }}</a>
         </div>
-        <a class="bouton-principal" href="{{ path('app_admin_reseau_nouveau') }}">{{ 'admin.nouvelle_icone'|trans }}</a>
     </header>
 
     <div class="panneau">
         {% if reseaux is empty %}
             <p class="panneau__vide">{{ 'admin.aucune_icone'|trans }}</p>
         {% else %}
-            <div class="grille-logos">
+            <div class="grille-logos grille-logos--reseaux">
                 {% for reseau in reseaux %}
                     <article class="carte-logo">
                         <div class="carte-logo__apercu">

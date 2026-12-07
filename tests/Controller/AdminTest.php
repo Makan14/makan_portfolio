@@ -6,7 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Projet;
 use App\Entity\Utilisateur;
-use App\Enum\CategorieProjet;
+use App\Entity\Isotope;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -101,7 +101,6 @@ class AdminTest extends WebTestCase
         $client->submitForm('Ajouter', [
             'projet[nom]' => 'Projet de test',
             'projet[description]' => 'Description du projet de test.',
-            'projet[categorie]' => CategorieProjet::BACK_END->value,
             'projet[lien]' => 'https://exemple.fr/projet-de-test',
             'projet[position]' => '5',
         ]);
@@ -111,7 +110,7 @@ class AdminTest extends WebTestCase
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
         $projet = $entityManager->getRepository(Projet::class)->findOneBy(['slug' => 'projet-de-test']);
         self::assertNotNull($projet);
-        self::assertSame(CategorieProjet::BACK_END, $projet->getCategorie());
+        self::assertSame('Projet de test', $projet->getNom());
 
         // Le jeton est lu dans le formulaire de suppression de ce projet.
         $crawler = $client->request('GET', '/espace-prive/projets');

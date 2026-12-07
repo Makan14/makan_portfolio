@@ -6,11 +6,11 @@ namespace App\Controller;
 
 use App\Entity\MessageContact;
 use App\Form\MessageContactType;
+use App\Repository\IsotopeRepository;
 use App\Repository\CompetenceRepository;
 use App\Repository\ParametreSiteRepository;
 use App\Repository\ProjetRepository;
 use App\Service\EnvoiEmailContact;
-use App\Enum\CategorieProjet;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,14 +33,16 @@ class AccueilController extends AbstractController
         EntityManagerInterface $entityManager,
         EnvoiEmailContact $envoiEmailContact,
         ParametreSiteRepository $parametreSiteRepository,
+        IsotopeRepository $isotopeRepository,
     ): Response {
-        $categorieFiltre = $request->query->get('categorie');
-        $categorie = null;
-        if (is_string($categorieFiltre) && in_array($categorieFiltre, CategorieProjet::valeurs(), true)) {
-            $categorie = CategorieProjet::from($categorieFiltre);
-        }
+        // Filtres par isotope : la valeur de l'URL est le slug de l'isotope.
+        // Un isotope inconnu affiche tout, sans erreur.
+        $slugProjets = $request->query->get('isotope');
+        $isotopeProjets = is_string($slugProjets) && $slugProjets !== ''
+            ? $isotopeRepository->findOneBy(['slug' => $slugProjets])
+            : null;
 
-        $projets = $projetRepository->trouverPublies($categorie);
+        $projets = $projetRepository->trouverPublies($isotopeProjets);
 
         $message = new MessageContact();
         $formulaire = $this->createForm(MessageContactType::class, $message);
@@ -66,9 +68,10 @@ class AccueilController extends AbstractController
             'textes' => $parametreSiteRepository->obtenir(),
             'projets' => $projets,
             'competences' => $competenceRepository->trouverOrdonnees(),
-            'categories' => CategorieProjet::cases(),
-            'compteurs' => $projetRepository->compterParCategorie(),
-            'categorie_active' => $categorie?->value ?? 'tous',
+            'isotopes' => $isotopeRepository->trouverOrdonnees(),
+            'compteurs' => $isotopeRepository->compterProjetsPublies(),
+            'total_projets' => $projetRepository->compterPublies(),
+            'isotope_actif' => $isotopeProjets?->getSlug() ?? 'tous',
             'formulaire_contact' => $formulaire,
         ], new Response(null, $formulaire->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }

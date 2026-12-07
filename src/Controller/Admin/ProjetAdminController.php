@@ -7,6 +7,7 @@ namespace App\Controller\Admin;
 use App\Entity\Projet;
 use App\Form\ProjetType;
 use App\Repository\ProjetRepository;
+use App\Repository\IsotopeRepository;
 use App\Service\EnvoiImage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,6 +28,7 @@ class ProjetAdminController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ProjetRepository $projetRepository,
+        private readonly IsotopeRepository $isotopeRepository,
         private readonly EnvoiImage $envoiImage,
     ) {
     }
@@ -37,12 +39,17 @@ class ProjetAdminController extends AbstractController
         $page = max(1, (int) $request->query->get('page', '1'));
         $resultat = $this->projetRepository->paginer($page, (int) $this->getParameter('app.projets_par_page'));
 
-        return $this->render('admin/projets/liste.html.twig', $resultat);
+        return $this->render('admin/projets/liste.html.twig', $resultat + [
+            'isotopes' => $this->isotopeRepository->trouverOrdonnees(),
+            'compteurs_projets' => $this->isotopeRepository->compterProjetsPublies(),
+        ]);
     }
 
     #[Route('/nouveau', name: 'nouveau', methods: ['GET', 'POST'])]
     public function nouveau(Request $request): Response
     {
+        // Les isotopes doivent être cochés avant l'enregistrement : le
+        // formulaire les transmet sous forme d'identifiants.
         $projet = new Projet();
         $formulaire = $this->createForm(ProjetType::class, $projet);
         $formulaire->handleRequest($request);

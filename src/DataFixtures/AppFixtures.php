@@ -9,9 +9,9 @@ use App\Entity\Logo;
 use App\Entity\LienNavigation;
 use App\Entity\MessageContact;
 use App\Entity\ParametreSite;
+use App\Entity\Isotope;
 use App\Entity\Projet;
 use App\Entity\ReseauSocial;
-use App\Enum\CategorieProjet;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -25,11 +25,15 @@ use Doctrine\Persistence\ObjectManager;
  */
 class AppFixtures extends Fixture
 {
+    /** @var array<string, Isotope> isotopes créés avant les projets */
+    private array $isotopes = [];
+
     public function load(ObjectManager $manager): void
     {
         $this->chargerTextes($manager);
         $this->chargerReseaux($manager);
         $this->chargerNavigation($manager);
+        $this->chargerIsotopes($manager);
         $this->chargerProjets($manager);
         $logos = $this->chargerLogos($manager);
         $this->chargerCompetences($manager, $logos);
@@ -112,16 +116,26 @@ class AppFixtures extends Fixture
         }
     }
 
-    /**
-     * Projets réels du portfolio, avec leur catégorie et leur adresse.
-     */
+    /** Isotopes des filtres de projets, créés depuis la section Projets. */
+    private function chargerIsotopes(ObjectManager $manager): void
+    {
+        foreach (['Front end', 'Back end', 'Full Stack', 'Application mobile'] as $ordre => $nom) {
+            $isotope = new Isotope();
+            $isotope->setNom($nom);
+            $isotope->setSlug(Isotope::genererSlug($nom));
+            $isotope->setPosition($ordre + 1);
+            $manager->persist($isotope);
+            $this->isotopes[$nom] = $isotope;
+        }
+    }
+
     private function chargerProjets(ObjectManager $manager): void
     {
         $projets = [
             [
                 'nom' => 'Webblog',
                 'description' => "Blog complet développé avec Symfony : articles, catégories, commentaires et espace d'administration protégé. Les données sont stockées dans une base MySQL et le site est hébergé sur Alwaysdata.",
-                'categorie' => CategorieProjet::BACK_END,
+                'isotopes' => ['Back end'],
                 'lien' => 'https://webblog-makan.alwaysdata.net/',
                 'image' => 'webblog.png',
                 'position' => 1,
@@ -129,7 +143,6 @@ class AppFixtures extends Fixture
             [
                 'nom' => 'Dispense',
                 'description' => "Application de gestion de dépenses : ajout des achats, suivi du budget par catégorie et graphiques de synthèse. Interface responsive et données conservées dans le navigateur.",
-                'categorie' => CategorieProjet::FULL_STACK,
                 'lien' => 'https://expense-management-makan5.vercel.app/',
                 'image' => 'dispense.png',
                 'position' => 2,
@@ -137,7 +150,6 @@ class AppFixtures extends Fixture
             [
                 'nom' => 'Foodiste',
                 'description' => "Site de présentation culinaire : mise en page moderne, cartes de plats, navigation fluide et adaptation complète aux écrans mobiles.",
-                'categorie' => CategorieProjet::FRONT_END,
                 'lien' => 'https://foodiste.netlify.app/',
                 'image' => 'foodiste.png',
                 'position' => 3,
@@ -145,7 +157,6 @@ class AppFixtures extends Fixture
             [
                 'nom' => 'Focusly',
                 'description' => "Liste de tâches pensée pour la concentration : ajout, filtrage et suppression des tâches, avec une sauvegarde locale et un thème épuré.",
-                'categorie' => CategorieProjet::FRONT_END,
                 'lien' => 'https://makan14.github.io/focusly-todo-list/',
                 'image' => 'focusly.png',
                 'position' => 4,
@@ -157,7 +168,9 @@ class AppFixtures extends Fixture
             $projet->setNom($donnees['nom']);
             $projet->setSlug(Projet::genererSlug($donnees['nom']));
             $projet->setDescription($donnees['description']);
-            $projet->setCategorie($donnees['categorie']);
+            foreach ($donnees['isotopes'] as $nomIsotope) {
+                $projet->ajouterIsotope($this->isotopes[$nomIsotope]);
+            }
             $projet->setLien($donnees['lien']);
             $projet->setImage($donnees['image']);
             $projet->setPosition($donnees['position']);

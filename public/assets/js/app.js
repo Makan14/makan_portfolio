@@ -63,42 +63,54 @@
     }
 
     /* ---------------------------------------------------------------------
-       Filtres de projets, sans rechargement de page.
-       Chaque carte porte data-categorie ; le bouton « Tous » affiche tout.
+       Filtres des projets, sans rechargement de page.
+       Chaque carte porte ses isotopes ; le bouton « Tous » affiche tout.
        --------------------------------------------------------------------- */
-    var boutonsFiltre = document.querySelectorAll('[data-filtre]');
-    var cartes = document.querySelectorAll('[data-categorie-projet]');
-    var messageVide = document.getElementById('projets-vide');
-
-    function filtrer(categorie) {
-        var visibles = 0;
-        cartes.forEach(function (carte) {
-            var correspond = categorie === 'tous' || carte.getAttribute('data-categorie-projet') === categorie;
-            // Une carte réaffichée doit être visible immédiatement, même si
-            // l'animation d'apparition au défilement ne l'a pas encore traitée.
-            carte.classList.toggle('est-visible', correspond);
-            carte.hidden = !correspond;
-            if (correspond) {
-                visibles += 1;
-            }
-        });
-
-        if (messageVide) {
-            messageVide.hidden = visibles > 0;
+    function installerFiltres(selecteurZone, attributCarte) {
+        var zone = document.querySelector(selecteurZone);
+        if (!zone) {
+            return;
         }
+
+        var boutons = zone.querySelectorAll('[data-filtre]');
+        var cartesSection = document.querySelectorAll('[data-section-filtrable="' + zone.id + '"]');
+
+        function filtrer(isotope) {
+            var visibles = 0;
+            cartesSection.forEach(function (carte) {
+                // Un élément peut porter plusieurs isotopes : l'attribut
+                // contient leurs slugs séparés par des espaces.
+                var isotopesCarte = (carte.getAttribute(attributCarte) || '').split(/\s+/);
+                var correspond = isotope === 'tous' || isotopesCarte.indexOf(isotope) !== -1;
+                // Un élément réaffiché doit être visible immédiatement, même si
+                // l'animation d'apparition au défilement ne l'a pas traité.
+                carte.classList.toggle('est-visible', correspond);
+                carte.hidden = !correspond;
+                if (correspond) {
+                    visibles += 1;
+                }
+            });
+
+            var messageVide = document.getElementById(zone.id + '-vide');
+            if (messageVide) {
+                messageVide.hidden = visibles > 0;
+            }
+        }
+
+        boutons.forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                boutons.forEach(function (autre) {
+                    autre.classList.remove('est-actif');
+                    autre.setAttribute('aria-pressed', 'false');
+                });
+                bouton.classList.add('est-actif');
+                bouton.setAttribute('aria-pressed', 'true');
+                filtrer(bouton.getAttribute('data-filtre'));
+            });
+        });
     }
 
-    boutonsFiltre.forEach(function (bouton) {
-        bouton.addEventListener('click', function () {
-            boutonsFiltre.forEach(function (autre) {
-                autre.classList.remove('est-actif');
-                autre.setAttribute('aria-pressed', 'false');
-            });
-            bouton.classList.add('est-actif');
-            bouton.setAttribute('aria-pressed', 'true');
-            filtrer(bouton.getAttribute('data-filtre'));
-        });
-    });
+    installerFiltres('filtres-projets', 'data-isotope');
 
     /* ---------------------------------------------------------------------
        Apparition progressive des sections au défilement.

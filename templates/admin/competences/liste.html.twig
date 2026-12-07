@@ -7,8 +7,8 @@
         <div>
             <h1 class="entete-section__titre">{{ 'admin.competences'|trans }}</h1>
             <p class="entete-section__texte">{{ 'admin.competences_texte'|trans }}</p>
+            <a class="bouton-principal entete-section__action" href="{{ path('app_admin_competence_nouvelle') }}">{{ 'admin.nouveau_bloc'|trans }}</a>
         </div>
-        <a class="bouton-principal" href="{{ path('app_admin_competence_nouvelle') }}">{{ 'admin.nouveau_bloc'|trans }}</a>
     </header>
 
     <div class="panneau">
@@ -52,4 +52,5 @@
             </table>
         {% endif %}
     </div>
+
 {% endblock %}

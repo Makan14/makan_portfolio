@@ -243,6 +243,17 @@ class ContenuAdminTest extends WebTestCase
         self::assertNotNull($entityManager->getRepository(ParametreSite::class)->findOneBy([]));
     }
 
+    public function testLaPageReseauxPlaceLeBoutonEtContientLeLienLong(): void
+    {
+        $client = static::createClient();
+        $this->connecterAdmin($client);
+        $client->request('GET', '/espace-prive/reseaux');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('header .entete-section__action');
+        self::assertSelectorExists('.grille-logos--reseaux .carte-logo__meta .lien-action[href="https://www.linkedin.com/in/makan-macalou-developpeur-web/"]');
+    }
+
     /**
      * Les liens et les icônes d'origine ne doivent jamais disparaître de
      * l'en-tête : ils sont posés par la migration de contenu de départ, puis

@@ -7,8 +7,8 @@
         <div>
             <h1 class="entete-section__titre">{{ 'admin.projets'|trans }}</h1>
             <p class="entete-section__texte">{{ 'admin.projets_texte'|trans }}</p>
+            <a class="bouton-principal entete-section__action" href="{{ path('app_admin_projet_nouveau') }}">{{ 'admin.nouveau_projet'|trans }}</a>
         </div>
-        <a class="bouton-principal" href="{{ path('app_admin_projet_nouveau') }}">{{ 'admin.nouveau_projet'|trans }}</a>
     </header>
 
     <div class="panneau">
@@ -19,7 +19,7 @@
                 <thead>
                     <tr>
                         <th scope="col">{{ 'admin.nom'|trans }}</th>
-                        <th scope="col">{{ 'admin.categorie'|trans }}</th>
+                        <th scope="col">{{ 'admin.isotopes'|trans }}</th>
                         <th scope="col">{{ 'admin.ordre'|trans }}</th>
                         <th scope="col">{{ 'admin.statut'|trans }}</th>
                         <th scope="col">{{ 'admin.actions'|trans }}</th>
@@ -29,7 +29,7 @@
                     {% for projet in projets %}
                         <tr>
                             <td data-etiquette="{{ 'admin.nom'|trans }}">{{ projet.nom }}</td>
-                            <td data-etiquette="{{ 'admin.categorie'|trans }}">{{ projet.categorie.label()|trans }}</td>
+                            <td data-etiquette="{{ 'admin.isotopes'|trans }}">{{ projet.nomsIsotopes ?: '—' }}</td>
                             <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ projet.position }}</td>
                             <td data-etiquette="{{ 'admin.statut'|trans }}">
                                 <span class="pastille{{ projet.publie ? ' pastille--active' : '' }}">
@@ -61,4 +61,6 @@
             {% endif %}
         {% endif %}
     </div>
+
+    {% include 'admin/isotopes/_gestion.html.twig' with {retour_isotopes: 'projets', isotopes: isotopes, compteurs_projets: compteurs_projets} only %}
 {% endblock %}

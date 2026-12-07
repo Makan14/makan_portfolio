@@ -34,7 +34,7 @@ accueil:
 
 projets:
     titre: "Projects"
-    filtres: "Filter projects by category"
+    filtres: "Filter projects by isotope"
     tous: "All"
     voir: "View project"
     ouvrir: "Open project %nom%"
@@ -48,6 +48,7 @@ projets:
         full_stack: "Full-Stack"
         appli_mobile: "Mobile app"
 
+    nouveau: "Project"
 competences:
     titre: "Skills"
     intro: "The technologies I use every day, from prototype to production."
@@ -105,7 +106,7 @@ admin:
     projets_texte: "Add, edit or remove the projects shown on the site."
     nouveau_projet: "New project"
     modifier_projet: "Edit project"
-    projet_formulaire_texte: "Fill in the project name, description, category and image."
+    projet_formulaire_texte: "Fill in the project name, description, isotopes and image."
     competences: "Skills"
     competences_texte: "Organise skill blocks and their logos."
     nouveau_bloc: "New block"
@@ -162,14 +163,29 @@ admin:
     gerer_logos: "Manage logos"
     aucun_logo: "No logo saved yet."
     sans_fichier: "No image"
-    blocs: "block(s)"
     aucun: "None"
+    blocs: "block(s)"
 
     nouveau_fichier: "New file"
     categories_fichiers: "File categories"
     toutes_categories: "All"
     aucun_fichier_categorie: "No file in this category yet."
     fichier_pdf: "PDF"
+    isotopes: "Isotopes"
+    isotopes_texte: "Isotopes are the filter buttons for the Projects section. Manage them directly below the project list."
+    isotopes_texte_court: "Manage the isotopes used as filters on the site."
+    isotope_texte: "The name appears on the filter button. The order sets its place among the other buttons."
+    nouvel_isotope: "New isotope"
+    modifier_l_isotope: "Edit isotope"
+    aucun_isotope: "No isotope yet: create the first one, it will appear in the site filters."
+    gerer_les_isotopes: "Manage isotopes"
+    note_isotopes: "Deleting an isotope does not delete any project: affected projects only lose that label and remain visible under their other isotopes."
+    confirmer_suppression_isotope: "Delete this isotope? Projects using it will remain online."
+    adresse: "Address"
+    publies: "published"
+    retour_a_la_liste: "Back to the list"
+    utilisation: "Used by"
+    projets_minuscule: "project(s)"
 email:
     titre: "New message from the portfolio"
     entreprise: "Company"
@@ -260,6 +276,13 @@ champ:
     selectionnez_un_ou_plusieurs_fichiers_png_jpg_webp_svg_ou_pdf_8_mo_maximum_par_fichier: "Select one or more files (PNG, JPG, WebP, SVG or PDF, 8 MB maximum per file). Each file is added to the logo list and linked to this block."
     categorie_fichier: "Category"
     categorie_fichier_aide: "The part of the site this file is meant for. The accepted formats depend on it."
+    nom_de_l_isotope: "Isotope name"
+    exemple_data_visualisation: "Example: Data visualisation"
+    ce_nom_apparait_sur_les_boutons_de_filtre: "This name appears on the site filter buttons."
+    ordre_d_affichage_filtre: "Display order"
+    nombres_les_plus_petits_apparaissent_en_premier: "Lower numbers appear first."
+    isotopes: "Isotopes"
+    aide_isotopes: "Tick one or more isotopes: the project will appear in each selected filter. Manage isotopes below the Projects list."
 # Confirmation messages shown after an action.
 flash:
     le_bloc_de_competences_a_ete_cree: "The block was created."
@@ -280,6 +303,10 @@ flash:
     compte_cree_vous_pouvez_maintenant_vous_connecte: "Account created. You can now sign in."
     votre_message_a_bien_ete_envoye_une_reponse_vous: "Your message has been sent. You will get an answer shortly."
 
+    l_isotope_a_ete_cree: "The isotope has been created."
+    l_isotope_a_ete_modifie: "The isotope has been updated."
+    l_isotope_a_ete_supprime: "The isotope has been deleted."
+    cet_isotope_existe_deja: "An isotope already uses this name."
 # Names of the colours offered for the home page title.
 couleur:
     defaut: "Default (white or black depending on the theme)"

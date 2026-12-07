@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Enum\CategorieProjet;
 use App\Repository\ProjetRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
@@ -41,8 +42,18 @@ class Projet
     #[Assert\Length(min: 20, max: 2000, minMessage: 'validation.la_description_doit_contenir_au_moins_limit_caracteres')]
     private string $description = '';
 
-    #[ORM\Column(length: 40, enumType: CategorieProjet::class)]
-    private CategorieProjet $categorie = CategorieProjet::FULL_STACK;
+    /**
+     * Isotopes du projet, affichés sous forme de filtres.
+     *
+     * Plusieurs isotopes par projet : un projet peut être à la fois
+     * « Front-end » et « Full Stack », et de nouveaux isotopes peuvent être
+     * créés sans toucher au code.
+     *
+     * @var Collection<int, Isotope>
+     */
+    #[ORM\ManyToMany(targetEntity: Isotope::class, inversedBy: 'projets')]
+    #[ORM\JoinTable(name: 'projet_isotope')]
+    private Collection $isotopes;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Url(
@@ -83,6 +94,7 @@ class Projet
     {
         $this->dateCreation = new \DateTimeImmutable();
         $this->dateModification = new \DateTimeImmutable();
+        $this->isotopes = new ArrayCollection();
     }
 
     #[ORM\PreUpdate]
@@ -133,16 +145,53 @@ class Projet
         return $this;
     }
 
-    public function getCategorie(): CategorieProjet
+    /** @return Collection<int, Isotope> */
+    public function getIsotopes(): Collection
     {
-        return $this->categorie;
+        return $this->isotopes;
     }
 
-    public function setCategorie(CategorieProjet $categorie): static
+    public function ajouterIsotope(Isotope $isotope): static
     {
-        $this->categorie = $categorie;
+        if (!$this->isotopes->contains($isotope)) {
+            $this->isotopes->add($isotope);
+        }
 
         return $this;
+    }
+
+    /**
+     * Remplace tous les isotopes, utilisé par le formulaire d'édition.
+     *
+     * @param iterable<Isotope> $isotopes
+     */
+    public function setIsotopes(iterable $isotopes): static
+    {
+        $this->isotopes = new ArrayCollection();
+
+        foreach ($isotopes as $isotope) {
+            $this->isotopes->add($isotope);
+        }
+
+        return $this;
+    }
+
+    public function retirerIsotope(Isotope $isotope): static
+    {
+        $this->isotopes->removeElement($isotope);
+
+        return $this;
+    }
+
+    /**
+     * Noms des isotopes du projet, séparés par une virgule.
+     */
+    public function getNomsIsotopes(): string
+    {
+        return implode(', ', array_map(
+            static fn (Isotope $isotope): string => $isotope->getNom(),
+            $this->isotopes->toArray()
+        ));
     }
 
     public function getLien(): ?string

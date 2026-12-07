@@ -40,3 +40,5 @@ validation:
     le_mot_de_passe_doit_contenir_au_moins_limit: "The password must contain at least {{ limit }} characters."
     format_projets: "Upload a PNG, JPG, WebP, SVG or PDF file."
     taille_projets: "The image must not exceed 8 MB."
+
+    le_nom_de_l_isotope_est_obligatoire: "The isotope name is required."

@@ -1,0 +1,29 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ mode == 'creation' ? 'admin.nouvel_isotope'|trans : 'admin.modifier_l_isotope'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">
+                {{ mode == 'creation' ? 'admin.nouvel_isotope'|trans : 'admin.modifier_l_isotope'|trans }}
+            </h1>
+            <p class="entete-section__texte">{{ 'admin.isotope_texte'|trans }}</p>
+        </div>
+        <a class="lien-action" href="{{ path('app_admin_projet_liste') }}">{{ 'admin.retour_a_la_liste'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        {{ form_start(formulaire, {action: path(mode == 'creation' ? 'app_admin_isotope_nouvelle' : 'app_admin_isotope_modifier', mode == 'creation' ? {retour: retour_isotopes} : {slug: isotope.slug, retour: retour_isotopes}), attr: {class: 'formulaire'}}) }}
+            {{ form_errors(formulaire) }}
+            {{ form_row(formulaire.nom) }}
+            {{ form_row(formulaire.position) }}
+
+            <div class="formulaire__actions">
+                <button type="submit" class="bouton-principal">
+                    {{ 'admin.enregistrer'|trans }}
+                </button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

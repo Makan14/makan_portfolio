@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\Projet;
-use App\Enum\CategorieProjet;
+use App\Entity\Isotope;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -54,7 +54,7 @@ class AccueilControllerTest extends WebTestCase
     public function testUnProjetPublieEstAfficheAvecSonLien(): void
     {
         $client = static::createClient();
-        $this->creerProjet($client->getContainer(), 'Projet visible', CategorieProjet::FULL_STACK, true);
+        $this->creerProjet($client->getContainer(), 'Projet visible', true);
 
         $client->request('GET', '/');
 
@@ -65,7 +65,7 @@ class AccueilControllerTest extends WebTestCase
     public function testUnProjetNonPublieNEstPasAffiche(): void
     {
         $client = static::createClient();
-        $this->creerProjet($client->getContainer(), 'Projet masqué', CategorieProjet::FRONT_END, false);
+        $this->creerProjet($client->getContainer(), 'Projet masqué', false);
 
         $client->request('GET', '/');
 
@@ -119,7 +119,7 @@ class AccueilControllerTest extends WebTestCase
     /**
      * Crée un projet de test avec les champs obligatoires.
      */
-    private function creerProjet(\Psr\Container\ContainerInterface $conteneur, string $nom, CategorieProjet $categorie, bool $publie): void
+    private function creerProjet(\Psr\Container\ContainerInterface $conteneur, string $nom, bool $publie): void
     {
         $entityManager = $conteneur->get(EntityManagerInterface::class);
 
@@ -127,7 +127,6 @@ class AccueilControllerTest extends WebTestCase
         $projet->setNom($nom);
         $projet->setSlug(Projet::genererSlug($nom));
         $projet->setDescription('Description du projet de test.');
-        $projet->setCategorie($categorie);
         $projet->setLien('https://exemple.fr/projet-visible');
         $projet->setPublie($publie);
 

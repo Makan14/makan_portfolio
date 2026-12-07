@@ -61,6 +61,7 @@ class CompetenceType extends AbstractType
                 'empty_data' => '0',
                 'attr' => ['min' => 0, 'max' => 999],
             ]);
+
     }
 
     public function configureOptions(OptionsResolver $resolver): void

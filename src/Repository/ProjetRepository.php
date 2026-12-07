@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Isotope;
 use App\Entity\Projet;
-use App\Enum\CategorieProjet;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,7 +27,7 @@ class ProjetRepository extends ServiceEntityRepository
      *
      * @return list<Projet>
      */
-    public function trouverPublies(?CategorieProjet $categorie = null): array
+    public function trouverPublies(?Isotope $categorie = null): array
     {
         $qb = $this->createQueryBuilder('p')
             ->andWhere('p.publie = :publie')
@@ -36,35 +36,25 @@ class ProjetRepository extends ServiceEntityRepository
             ->addOrderBy('p.dateCreation', 'DESC');
 
         if ($categorie !== null) {
-            $qb->andWhere('p.categorie = :categorie')
-                ->setParameter('categorie', $categorie);
+            $qb->innerJoin('p.isotopes', 'c')
+                ->andWhere('c.id = :categorie')
+                ->setParameter('categorie', $categorie->getId());
         }
 
         return $qb->getQuery()->getResult();
     }
 
     /**
-     * Nombre de projets publiés par catégorie, pour les compteurs des filtres.
-     *
-     * @return array<string, int>
+     * Nombre de projets publiés, tous confondus : compteur du bouton « Tous ».
      */
-    public function compterParCategorie(): array
+    public function compterPublies(): int
     {
-        $resultats = $this->createQueryBuilder('p')
-            ->select('p.categorie AS categorie, COUNT(p.id) AS total')
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
             ->andWhere('p.publie = :publie')
             ->setParameter('publie', true)
-            ->groupBy('p.categorie')
             ->getQuery()
-            ->getArrayResult();
-
-        $compteurs = array_fill_keys(CategorieProjet::valeurs(), 0);
-        foreach ($resultats as $ligne) {
-            $cle = $ligne['categorie'] instanceof CategorieProjet ? $ligne['categorie']->value : (string) $ligne['categorie'];
-            $compteurs[$cle] = (int) $ligne['total'];
-        }
-
-        return $compteurs;
+            ->getSingleScalarResult();
     }
 
     /**
@@ -75,6 +65,8 @@ class ProjetRepository extends ServiceEntityRepository
     public function paginer(int $page, int $parPage): array
     {
         $qb = $this->createQueryBuilder('p')
+            ->leftJoin('p.isotopes', 'c')
+            ->addSelect('c')
             ->orderBy('p.position', 'ASC')
             ->addOrderBy('p.dateCreation', 'DESC');
 
