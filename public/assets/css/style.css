@@ -1,0 +1,1133 @@
+/* =========================================================================
+   Portfolio Makan Macalou — feuille de style principale
+   Toutes les couleurs et dimensions passent par des variables :root.
+   Deux thèmes : sombre (par défaut) et clair, appliqués via data-theme.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. Variables de thème
+   ------------------------------------------------------------------------- */
+:root {
+    /* Couleurs de la maquette. */
+    --couleur-fond: #0a0a0a;
+    --couleur-fond-alt: #121212;
+    --couleur-carte: #f4ecd8;
+    --couleur-carte-fonce: #e9dfc6;
+    --couleur-texte: #f5f5f5;
+    --couleur-texte-inverse: #1a1a1a;
+    --couleur-texte-secondaire: #a8a8a8;
+    --couleur-accent: #f08a24;
+    --couleur-accent-fonce: #d9741a;
+    --couleur-accent-clair: #ffa94d;
+    --couleur-bordure: rgba(255, 255, 255, 0.12);
+    --couleur-bordure-forte: rgba(255, 255, 255, 0.28);
+    --couleur-survol: rgba(240, 138, 36, 0.12);
+
+    /* Typographie. */
+    --police-principale: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    --graisse-normale: 400;
+    --graisse-medium: 500;
+    --graisse-demi: 600;
+    --graisse-forte: 700;
+
+    /* Dimensions. */
+    --largeur-max: 1180px;
+    --rayon-carte: 22px;
+    --rayon-bouton: 26px;
+    --rayon-petit: 12px;
+    --espace-xs: 0.5rem;
+    --espace-s: 1rem;
+    --espace-m: 1.75rem;
+    --espace-l: 3rem;
+    --espace-xl: 5rem;
+
+    /* Effets. */
+    --ombre-carte: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --ombre-elevation: 0 22px 48px rgba(0, 0, 0, 0.55);
+    --transition: 220ms ease;
+    --transition-lente: 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    /* Couleur appliquée au nom des technologies. */
+    --couleur-icone: #1a1a1a;
+}
+
+/* Thème clair : inversé, mêmes accents. */
+[data-theme="clair"] {
+    --couleur-fond: #f7f4ee;
+    --couleur-fond-alt: #efe9dd;
+    --couleur-carte: #ffffff;
+    --couleur-carte-fonce: #f1ebdf;
+    --couleur-texte: #171717;
+    --couleur-texte-inverse: #f7f4ee;
+    --couleur-texte-secondaire: #5a5a5a;
+    --couleur-bordure: rgba(0, 0, 0, 0.12);
+    --couleur-bordure-forte: rgba(0, 0, 0, 0.3);
+    --couleur-survol: rgba(240, 138, 36, 0.14);
+    --ombre-carte: 0 12px 32px rgba(23, 23, 23, 0.12);
+    --ombre-elevation: 0 22px 48px rgba(23, 23, 23, 0.2);
+    --couleur-icone: #1a1a1a;
+}
+
+/* -------------------------------------------------------------------------
+   2. Base
+   ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Les cartes utilisent display: flex : sans cette règle, l'attribut
+   « hidden » posé par les filtres serait ignoré par le navigateur. */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Décalage pour les ancres sous l'en-tête fixe. */
+    scroll-padding-top: 96px;
+}
+
+body {
+    margin: 0;
+    background-color: var(--couleur-fond);
+    color: var(--couleur-texte);
+    font-family: var(--police-principale);
+    font-weight: var(--graisse-normale);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+h1, h2, h3, h4 {
+    font-weight: var(--graisse-demi);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Conteneur commun. */
+.conteneur {
+    width: 100%;
+    max-width: var(--largeur-max);
+    margin: 0 auto;
+    padding: 0 var(--espace-m);
+}
+
+/* Lien d'évitement pour l'accessibilité au clavier. */
+.lien-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--couleur-accent);
+    color: #111;
+    padding: 0.75rem 1.25rem;
+    z-index: 100;
+}
+
+.lien-evitement:focus {
+    left: var(--espace-s);
+    top: var(--espace-s);
+}
+
+.visuellement-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   3. En-tête
+   ------------------------------------------------------------------------- */
+.entete {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--couleur-fond) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.entete__barre {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-m);
+    height: 76px;
+}
+
+.entete__reseaux {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.reseau {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    color: var(--couleur-texte);
+    transition: color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.reseau:hover,
+.reseau:focus-visible {
+    color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+    transform: translateY(-2px);
+}
+
+.reseau svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+/* Icônes de réseaux envoyées depuis l'espace privé : rendues en blanc ou en noir
+   selon le thème, quel que soit le dessin d'origine. */
+.reseau img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+[data-theme="sombre"] .reseau img {
+    filter: brightness(0) invert(1);
+}
+
+[data-theme="clair"] .reseau img {
+    filter: brightness(0);
+}
+
+/* Repli sans image : les deux premières lettres du nom du réseau. */
+.reseau__initiale {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.entete__navigation {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-m);
+    margin: 0 auto;
+}
+
+.entete__lien {
+    position: relative;
+    font-size: 0.98rem;
+    font-weight: var(--graisse-medium);
+    color: var(--couleur-texte);
+    padding: 0.35rem 0;
+    transition: color var(--transition);
+}
+
+.entete__lien::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--couleur-accent);
+    transition: width var(--transition);
+}
+
+.entete__lien:hover,
+.entete__lien:focus-visible {
+    color: var(--couleur-accent);
+}
+
+.entete__lien:hover::after,
+.entete__lien:focus-visible::after {
+    width: 100%;
+}
+
+.entete__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.entete__lien-prive {
+    font-size: 0.85rem;
+    color: var(--couleur-texte-secondaire);
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--rayon-bouton);
+    border: 1px solid var(--couleur-bordure);
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.entete__lien-prive:hover {
+    color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+}
+
+/* Sélecteur de langue. */
+.langues {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-bouton);
+}
+
+.langues__lien {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: var(--graisse-demi);
+    letter-spacing: 0.04em;
+    border-radius: var(--rayon-bouton);
+    color: var(--couleur-texte-secondaire);
+    text-transform: uppercase;
+    transition: color var(--transition), background-color var(--transition);
+}
+
+.langues__lien:hover {
+    color: var(--couleur-texte);
+}
+
+.langues__lien.est-actif {
+    color: var(--couleur-texte-inverse);
+    background: var(--couleur-accent);
+}
+
+/* Bouton de thème. */
+.bouton-theme {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    background: transparent;
+    color: var(--couleur-texte);
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.bouton-theme:hover,
+.bouton-theme:focus-visible {
+    color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+}
+
+.bouton-theme svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+}
+
+/* Icône affichée selon le thème actif. */
+[data-theme="sombre"] .bouton-theme__soleil,
+[data-theme="clair"] .bouton-theme__lune {
+    display: none;
+}
+
+/* Bouton menu mobile. */
+.bouton-menu {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+.bouton-menu svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+}
+
+/* -------------------------------------------------------------------------
+   4. Accueil
+   ------------------------------------------------------------------------- */
+.accueil {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: calc(76px + var(--espace-l)) var(--espace-m) var(--espace-l);
+}
+
+.accueil__nom {
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    font-weight: var(--graisse-medium);
+    letter-spacing: 0.01em;
+    margin-bottom: 0.35rem;
+}
+
+.accueil__titre {
+    font-size: clamp(2.4rem, 8vw, 5.5rem);
+    font-weight: var(--graisse-demi);
+    letter-spacing: -0.03em;
+}
+
+/* Couleurs choisies depuis « Textes accueil » : une classe par teinte.
+   « defaut » suit le thème (blanc en sombre, noir en clair) et la classe
+   .accent conserve l'orange du thème. */
+.accueil__titre .couleur-orange {
+    color: var(--couleur-accent);
+}
+
+.accueil__titre .couleur-creme {
+    color: #faf1e0;
+}
+
+.accueil__titre .couleur-gris {
+    color: #9aa0a6;
+}
+
+.accueil__titre .couleur-blanc {
+    color: #ffffff;
+}
+
+.accueil__titre .couleur-defaut {
+    color: inherit;
+}
+
+/* La partie accentuée garde l'orange quand aucune couleur n'est choisie. */
+.accueil__titre .accent.couleur-defaut {
+    color: var(--couleur-accent);
+}
+
+.accueil__sous-titre {
+    max-width: 620px;
+    margin: var(--espace-m) auto 0;
+    color: var(--couleur-texte-secondaire);
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+}
+
+.accueil__actions {
+    margin-top: var(--espace-l);
+}
+
+/* Bouton principal : défilement animé vers la section suivante. */
+.bouton-principal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.9rem;
+    border: none;
+    border-radius: var(--rayon-bouton);
+    background: var(--couleur-accent);
+    color: #14100a;
+    font-size: 1rem;
+    font-weight: var(--graisse-demi);
+    transition: background-color var(--transition), transform var(--transition);
+}
+
+.bouton-principal:hover,
+.bouton-principal:focus-visible {
+    background: var(--couleur-accent-clair);
+    transform: translateY(-2px);
+}
+
+.bouton-principal svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.4;
+    animation: rebond 1.8s infinite;
+}
+
+@keyframes rebond {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+}
+
+/* -------------------------------------------------------------------------
+   5. Sections
+   ------------------------------------------------------------------------- */
+.section {
+    padding: var(--espace-xl) 0;
+}
+
+.section__titre {
+    text-align: center;
+    font-size: clamp(1.8rem, 4vw, 2.9rem);
+    margin-bottom: var(--espace-l);
+}
+
+.section__intro {
+    text-align: center;
+    color: var(--couleur-texte-secondaire);
+    max-width: 620px;
+    margin: calc(var(--espace-l) * -0.7) auto var(--espace-l);
+}
+
+/* Apparition au défilement : le masquage n'est appliqué que si JavaScript
+   est actif (classe « js » posée sur <html>), le contenu restant lisible
+   dans le cas contraire. */
+.js .apparition {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--transition-lente), transform var(--transition-lente);
+}
+
+.js .apparition.est-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* -------------------------------------------------------------------------
+   6. Filtres de projets
+   ------------------------------------------------------------------------- */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: var(--espace-l);
+}
+
+.filtres__bouton {
+    padding: 0.55rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: var(--rayon-bouton);
+    background: transparent;
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.95rem;
+    font-weight: var(--graisse-medium);
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+
+.filtres__bouton:hover,
+.filtres__bouton:focus-visible {
+    color: var(--couleur-texte);
+    border-color: var(--couleur-bordure);
+}
+
+.filtres__bouton.est-actif {
+    color: var(--couleur-texte);
+    border-color: var(--couleur-bordure-forte);
+}
+
+.filtres__compteur {
+    font-size: 0.72rem;
+    opacity: 0.65;
+    margin-left: 0.3rem;
+}
+
+/* -------------------------------------------------------------------------
+   7. Grille de projets
+   ------------------------------------------------------------------------- */
+.projets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--espace-m);
+}
+
+/* Carte projet : fond crème, élévation au survol. */
+.carte-projet {
+    display: flex;
+    flex-direction: column;
+    background: var(--couleur-carte);
+    color: var(--couleur-texte-inverse);
+    border-radius: var(--rayon-carte);
+    padding: var(--espace-s);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.carte-projet:hover,
+.carte-projet:focus-within {
+    transform: translateY(-10px);
+    box-shadow: var(--ombre-elevation);
+}
+
+.carte-projet__image {
+    display: block;
+    position: relative;
+    border-radius: var(--rayon-petit);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: #101010;
+}
+
+.carte-projet__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-lente);
+}
+
+.carte-projet:hover .carte-projet__image img {
+    transform: scale(1.05);
+}
+
+/* Vignette de remplacement quand aucune image n'est fournie. */
+.carte-projet__image-vide {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.carte-projet__corps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: var(--espace-s) 0.4rem 0.3rem;
+    flex: 1;
+}
+
+.carte-projet__nom {
+    font-size: 1.1rem;
+    font-weight: var(--graisse-demi);
+}
+
+.carte-projet__texte {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #4a4a4a;
+    /* Troncature à trois lignes pour garder des cartes alignées. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.carte-projet__pied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding: 0.6rem 0.4rem 0.4rem;
+}
+
+.carte-projet__categorie {
+    font-size: 0.72rem;
+    font-weight: var(--graisse-demi);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #7a6a52;
+}
+
+.bouton-projet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--rayon-bouton);
+    background: var(--couleur-accent);
+    color: #14100a;
+    font-size: 0.82rem;
+    font-weight: var(--graisse-demi);
+    transition: background-color var(--transition), transform var(--transition);
+}
+
+.bouton-projet:hover,
+.bouton-projet:focus-visible {
+    background: var(--couleur-accent-fonce);
+    transform: translateY(-1px);
+}
+
+.bouton-projet svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.4;
+}
+
+/* Message quand le filtre ne renvoie aucun projet. */
+.projets__vide {
+    text-align: center;
+    color: var(--couleur-texte-secondaire);
+    padding: var(--espace-l) 0;
+}
+
+/* -------------------------------------------------------------------------
+   8. Compétences
+   ------------------------------------------------------------------------- */
+.competences {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--espace-m);
+}
+
+.carte-competence {
+    background: var(--couleur-carte);
+    color: var(--couleur-texte-inverse);
+    border-radius: var(--rayon-carte);
+    padding: var(--espace-m);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.carte-competence:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--ombre-elevation);
+}
+
+.carte-competence__titre {
+    font-size: 1.7rem;
+    margin-bottom: 0.75rem;
+}
+
+.carte-competence__texte {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #4a4a4a;
+    margin-bottom: var(--espace-s);
+}
+
+.carte-competence__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: auto;
+}
+
+.logo-techno {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--couleur-icone);
+}
+
+/* Les logos sont des images envoyées depuis l'espace privé :
+   largeur fixe, hauteur libre pour respecter leurs proportions. */
+.logo-techno img {
+    width: auto;
+    height: 30px;
+    max-width: 44px;
+    object-fit: contain;
+    transition: transform var(--transition);
+}
+
+.logo-techno:hover img {
+    transform: scale(1.12);
+}
+
+/* Repère affiché à la place de l'image pour un logo envoyé en PDF. */
+.logo-techno__fichier {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--couleur-carte-fonce);
+    color: var(--couleur-texte-inverse);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.logo-techno__nom {
+    font-size: 0.72rem;
+    font-weight: var(--graisse-medium);
+    color: #5a5a5a;
+}
+
+/* -------------------------------------------------------------------------
+   9. Contact
+   ------------------------------------------------------------------------- */
+.contact {
+    background: var(--couleur-carte);
+    color: var(--couleur-texte-inverse);
+    border-radius: var(--rayon-carte);
+    padding: var(--espace-l) var(--espace-m) var(--espace-m);
+}
+
+.contact__grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-s) var(--espace-m);
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: var(--espace-s);
+}
+
+.champ--large {
+    grid-column: 1 / -1;
+}
+
+.champ__etiquette {
+    font-size: 0.85rem;
+    font-weight: var(--graisse-medium);
+    color: #3d3d3d;
+}
+
+.champ__saisie,
+.champ__zone {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(26, 26, 26, 0.18);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 0.92rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.champ__zone {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.champ__saisie:focus,
+.champ__zone:focus {
+    outline: none;
+    border-color: var(--couleur-accent);
+    box-shadow: 0 0 0 3px rgba(240, 138, 36, 0.22);
+}
+
+.champ__erreur,
+.bloc-erreurs ul,
+ul.champ__erreur {
+    font-size: 0.78rem;
+    color: #b3261e;
+    margin: 0.2rem 0 0;
+    padding-left: 1rem;
+}
+
+.bloc-erreurs ul {
+    list-style: disc;
+}
+
+.champ__aide {
+    font-size: 0.76rem;
+    color: #6b6b6b;
+}
+
+.contact__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--espace-s);
+}
+
+/* Messages de retour. */
+.alete {
+    border-radius: var(--rayon-petit);
+    padding: 0.85rem 1.1rem;
+    font-size: 0.9rem;
+    margin-bottom: var(--espace-s);
+}
+
+.alete--succes {
+    background: rgba(36, 138, 61, 0.14);
+    border: 1px solid rgba(36, 138, 61, 0.45);
+    color: #1c6b2f;
+}
+
+.alete--erreur {
+    background: rgba(179, 38, 30, 0.12);
+    border: 1px solid rgba(179, 38, 30, 0.45);
+    color: #8f1f18;
+}
+
+[data-theme="sombre"] .alete--succes {
+    color: #7be09a;
+    background: rgba(36, 138, 61, 0.18);
+}
+
+[data-theme="sombre"] .alete--erreur {
+    color: #ffa39c;
+    background: rgba(179, 38, 30, 0.2);
+}
+
+/* -------------------------------------------------------------------------
+   10. Fiche projet
+   ------------------------------------------------------------------------- */
+.fiche {
+    padding-top: calc(76px + var(--espace-l));
+    padding-bottom: var(--espace-xl);
+}
+
+.fiche__retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--couleur-texte-secondaire);
+    margin-bottom: var(--espace-m);
+    transition: color var(--transition);
+}
+
+.fiche__retour:hover {
+    color: var(--couleur-accent);
+}
+
+.fiche__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--espace-s);
+    margin-bottom: var(--espace-m);
+}
+
+.fiche__titre {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+}
+
+.fiche__categorie {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--couleur-accent);
+    font-weight: var(--graisse-demi);
+}
+
+.fiche__image {
+    border-radius: var(--rayon-carte);
+    overflow: hidden;
+    margin-bottom: var(--espace-m);
+}
+
+/* L'aperçu garde une hauteur raisonnable sur grand écran. */
+.fiche__image img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+}
+
+.fiche__texte {
+    max-width: 780px;
+    color: var(--couleur-texte-secondaire);
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+.fiche__actions {
+    margin-top: var(--espace-m);
+}
+
+/* -------------------------------------------------------------------------
+   11. Pied de page
+   ------------------------------------------------------------------------- */
+.pied {
+    border-top: 1px solid var(--couleur-bordure);
+    padding: var(--espace-m) 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--couleur-texte-secondaire);
+}
+
+/* -------------------------------------------------------------------------
+   12. Retour en haut
+   ------------------------------------------------------------------------- */
+.retour-haut {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    background: var(--couleur-fond-alt);
+    color: var(--couleur-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition), transform var(--transition);
+    z-index: 40;
+}
+
+.retour-haut.est-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.retour-haut:hover {
+    transform: translateY(-3px);
+}
+
+.retour-haut svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+}
+
+/* -------------------------------------------------------------------------
+   13. Responsive
+   ------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    .entete__navigation {
+        gap: var(--espace-s);
+    }
+
+    .entete__lien {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 860px) {
+    .bouton-menu {
+        display: grid;
+        place-items: center;
+        order: 3;
+    }
+
+    .entete__navigation {
+        position: fixed;
+        inset: 76px 0 auto 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: var(--espace-s) var(--espace-m) var(--espace-m);
+        background: var(--couleur-fond);
+        border-bottom: 1px solid var(--couleur-bordure);
+        transform: translateY(-120%);
+        transition: transform var(--transition-lente);
+    }
+
+    .entete__navigation.est-ouverte {
+        transform: translateY(0);
+    }
+
+    .entete__lien {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--couleur-bordure);
+        font-size: 1rem;
+    }
+
+    .entete__lien::after {
+        display: none;
+    }
+
+    .entete__reseaux {
+        order: 1;
+    }
+
+    .entete__actions {
+        order: 2;
+        margin-left: auto;
+    }
+
+    .entete__lien-prive {
+        display: none;
+    }
+
+    .contact__grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact {
+        padding: var(--espace-m) var(--espace-s) var(--espace-s);
+    }
+}
+
+/* Sur petit écran, la carte reste sur fond crème : les couleurs de texte
+   sont donc fixes, indépendamment du thème actif. */
+@media (max-width: 860px) {
+    .carte-projet,
+    .carte-competence {
+        --couleur-texte-inverse: #1a1a1a;
+    }
+}
+
+@media (max-width: 560px) {
+    :root {
+        --espace-xl: 3.2rem;
+        --espace-l: 2.2rem;
+        --espace-m: 1.15rem;
+    }
+
+    .entete__barre {
+        height: 66px;
+        gap: 0.5rem;
+    }
+
+    .entete__navigation {
+        inset: 66px 0 auto 0;
+    }
+
+    .reseau {
+        width: 34px;
+        height: 34px;
+    }
+
+    .langues__lien {
+        padding: 0.15rem 0.45rem;
+        font-size: 0.72rem;
+    }
+
+    .bouton-theme {
+        width: 36px;
+        height: 36px;
+    }
+
+    .accueil {
+        padding-top: calc(66px + var(--espace-l));
+    }
+
+    .projets {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .competences {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact__actions {
+        justify-content: stretch;
+    }
+
+    .contact__actions .bouton-principal {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Respect du réglage système : moins d'animations. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

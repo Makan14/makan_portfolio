@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ mode == 'creation' ? 'admin.nouveau_projet'|trans : 'admin.modifier_projet'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">
+                {{ mode == 'creation' ? 'admin.nouveau_projet'|trans : 'admin.modifier_projet'|trans }}
+            </h1>
+            <p class="entete-section__texte">{{ 'admin.projet_formulaire_texte'|trans }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {{ form_start(formulaire, {attr: {class: 'formulaire-admin', enctype: 'multipart/form-data'}}) }}
+            <div class="formulaire-admin__grille">
+                {% for champ in formulaire %}
+                {% if champ.vars.name != '_token' %}
+                    <div class="champ{{ champ.vars.name in ['description', 'fichierImage'] ? ' champ--large' : '' }}">
+                        {{ form_label(champ, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                        {{ form_widget(champ, {attr: {class: champ.vars.name == 'description' ? 'champ__zone' : 'champ__saisie'}}) }}
+                        {{ form_help(champ) }}
+                        <div class="bloc-erreurs">{{ form_errors(champ) }}</div>
+                    </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="formulaire-admin__actions">
+                <a class="bouton-secondaire" href="{{ path('app_admin_projet_liste') }}">{{ 'admin.annuler'|trans }}</a>
+                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

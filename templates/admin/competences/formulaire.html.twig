@@ -1,0 +1,58 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ mode == 'creation' ? 'admin.nouveau_bloc'|trans : 'admin.modifier_bloc'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">
+                {{ mode == 'creation' ? 'admin.nouveau_bloc'|trans : 'admin.modifier_bloc'|trans }}
+            </h1>
+            <p class="entete-section__texte">{{ 'admin.competence_formulaire_texte'|trans }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {{ form_start(formulaire, {attr: {class: 'formulaire-admin', enctype: 'multipart/form-data'}}) }}
+            <div class="champ">
+                {{ form_label(formulaire.titre, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.titre, {attr: {class: 'champ__saisie'}}) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.titre) }}</div>
+            </div>
+
+            <div class="champ">
+                {{ form_label(formulaire.description, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.description, {attr: {class: 'champ__zone'}}) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.description) }}</div>
+            </div>
+
+            <div class="champ">
+                {{ form_label(formulaire.logos, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.logos, {attr: {class: 'champ__saisie champ__saisie--liste'}}) }}
+                {{ form_help(formulaire.logos) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.logos) }}</div>
+            </div>
+
+            {# Envoi direct depuis l'explorateur de fichiers : chaque fichier
+               crée un logo et le rattache au bloc. Placé juste après la liste
+               des logos affichés, avant l'ordre d'affichage. #}
+            <div class="champ champ--large champ--envoi-logos">
+                {{ form_label(formulaire.fichiersLogos, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.fichiersLogos, {attr: {class: 'champ__saisie'}}) }}
+                {{ form_help(formulaire.fichiersLogos) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.fichiersLogos) }}</div>
+            </div>
+
+            <div class="champ">
+                {{ form_label(formulaire.position, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.position, {attr: {class: 'champ__saisie'}}) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.position) }}</div>
+            </div>
+
+            <div class="formulaire-admin__actions">
+                <a class="bouton-secondaire" href="{{ path('app_admin_competence_liste') }}">{{ 'admin.annuler'|trans }}</a>
+                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

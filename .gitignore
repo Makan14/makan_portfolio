@@ -1,0 +1,41 @@
+# Fichiers de configuration locaux : ne jamais publier (mot de passe Gmail).
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+
+# Dossiers générés.
+/public/bundles/
+/var/
+/vendor/
+/phpunit.xml
+/.phpunit.cache/
+
+# Envois des visiteurs et du propriétaire : jamais versionnés,
+# sauf les images de démonstration utilisées par les fixtures
+# (4 projets, 4 logos, 2 icônes de réseaux).
+/public/uploads/*
+!/public/uploads/projets/
+/public/uploads/projets/*
+!/public/uploads/projets/webblog.png
+!/public/uploads/projets/dispense.png
+!/public/uploads/projets/foodiste.png
+!/public/uploads/projets/focusly.png
+!/public/uploads/icones-competences/
+!/public/uploads/icones-projets/
+!/public/uploads/icones-reseaux/
+/public/uploads/icones-competences/*
+!/public/uploads/icones-competences/gemini.png
+!/public/uploads/icones-competences/cloud-shell.png
+!/public/uploads/icones-competences/raycast.png
+!/public/uploads/icones-competences/colonne.png
+!/public/uploads/reseaux/
+/public/uploads/reseaux/*
+!/public/uploads/reseaux/github.svg
+!/public/uploads/reseaux/linkedin.svg
+
+# Dumps de base de données : jamais dans un dépôt.
+*.sql
+*.sqlite
+.DS_Store
+Thumbs.db

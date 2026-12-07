@@ -1,0 +1,64 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.projets'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.projets'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.projets_texte'|trans }}</p>
+        </div>
+        <a class="bouton-principal" href="{{ path('app_admin_projet_nouveau') }}">{{ 'admin.nouveau_projet'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        {% if projets is empty %}
+            <p class="panneau__vide">{{ 'admin.aucun_projet'|trans }}</p>
+        {% else %}
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'admin.nom'|trans }}</th>
+                        <th scope="col">{{ 'admin.categorie'|trans }}</th>
+                        <th scope="col">{{ 'admin.ordre'|trans }}</th>
+                        <th scope="col">{{ 'admin.statut'|trans }}</th>
+                        <th scope="col">{{ 'admin.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for projet in projets %}
+                        <tr>
+                            <td data-etiquette="{{ 'admin.nom'|trans }}">{{ projet.nom }}</td>
+                            <td data-etiquette="{{ 'admin.categorie'|trans }}">{{ projet.categorie.label()|trans }}</td>
+                            <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ projet.position }}</td>
+                            <td data-etiquette="{{ 'admin.statut'|trans }}">
+                                <span class="pastille{{ projet.publie ? ' pastille--active' : '' }}">
+                                    {{ projet.publie ? 'admin.publie'|trans : 'admin.brouillon'|trans }}
+                                </span>
+                            </td>
+                            <td data-etiquette="{{ 'admin.actions'|trans }}">
+                                <div class="actions-ligne">
+                                    <a class="lien-action" href="{{ path('app_admin_projet_modifier', {slug: projet.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                                    <form method="post" action="{{ path('app_admin_projet_supprimer', {slug: projet.slug}) }}"
+                                          onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer_projet_' ~ projet.slug) }}">
+                                        <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if pages > 1 %}
+                <nav class="pagination" aria-label="{{ 'admin.pagination'|trans }}">
+                    {% for numero in 1..pages %}
+                        <a class="pagination__lien{{ numero == page ? ' est-actif' : '' }}"
+                           href="{{ path('app_admin_projet_liste', {page: numero}) }}">{{ numero }}</a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

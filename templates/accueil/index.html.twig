@@ -1,0 +1,147 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'accueil.titre_page'|trans }}{% endblock %}
+
+{% block corps %}
+    {# ---------------------------------------------------------------------
+       Premier écran : nom, intitulé et bouton de défilement animé.
+       --------------------------------------------------------------------- #}
+    <section class="accueil" id="accueil">
+        <p class="accueil__nom apparition est-visible">{{ textes.nomAffiche|trans({}, 'contenu') }}</p>
+        <h1 class="accueil__titre apparition est-visible">
+            <span class="couleur-{{ textes.couleurTitre }}">{{ textes.titrePrincipal|trans({}, 'contenu') }}</span> <span class="accent couleur-{{ textes.couleurAccent }}">{{ textes.titreAccent|trans({}, 'contenu') }}</span>
+        </h1>
+        <p class="accueil__sous-titre apparition est-visible">{{ textes.sousTitre|trans({}, 'contenu') }}</p>
+
+        <div class="accueil__actions">
+            <a class="bouton-principal" href="#projets" data-defilement>
+                {{ textes.libelleBouton|trans({}, 'contenu') }}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            </a>
+        </div>
+    </section>
+
+    {# ---------------------------------------------------------------------
+       Projets : filtres par catégorie et grille de cartes.
+       --------------------------------------------------------------------- #}
+    <section class="section" id="projets">
+        <div class="conteneur">
+            <h2 class="section__titre apparition">{{ textes.titreProjets|trans({}, 'contenu') }}</h2>
+
+            <div class="filtres" role="group" aria-label="{{ 'projets.filtres'|trans }}">
+                <button type="button"
+                        class="filtres__bouton{{ categorie_active == 'tous' ? ' est-actif' : '' }}"
+                        data-filtre="tous"
+                        aria-pressed="{{ categorie_active == 'tous' ? 'true' : 'false' }}">
+                    {{ 'projets.tous'|trans }}
+                    <span class="filtres__compteur">{{ compteurs|reduce((total, nombre) => total + nombre, 0) }}</span>
+                </button>
+                {% for categorie in categories %}
+                    <button type="button"
+                            class="filtres__bouton{{ categorie_active == categorie.value ? ' est-actif' : '' }}"
+                            data-filtre="{{ categorie.value }}"
+                            aria-pressed="{{ categorie_active == categorie.value ? 'true' : 'false' }}">
+                        {{ categorie.cleTraduction|trans }}
+                        <span class="filtres__compteur">{{ compteurs[categorie.value] ?? 0 }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+
+            {# La grille reste affichée même vide : le message d'absence
+               prend le relais et les cartes restent filtrables. #}
+            <div class="projets">
+                {% for projet in projets %}
+                    {% include 'partials/carte_projet.html.twig' with {projet: projet} only %}
+                {% endfor %}
+            </div>
+
+            <p class="projets__vide" id="projets-vide" hidden>{{ 'projets.aucun'|trans }}</p>
+        </div>
+    </section>
+
+    {# ---------------------------------------------------------------------
+       Compétences : un bloc par domaine, avec les logos des technologies.
+       --------------------------------------------------------------------- #}
+    <section class="section" id="competences">
+        <div class="conteneur">
+            <h2 class="section__titre apparition">{{ textes.titreCompetences|trans({}, 'contenu') }}</h2>
+            {% if textes.introCompetences %}
+                <p class="section__intro">{{ textes.introCompetences|trans({}, 'contenu') }}</p>
+            {% endif %}
+
+            <div class="competences">
+                {% for competence in competences %}
+                    <article class="carte-competence apparition">
+                        <h3 class="carte-competence__titre">{{ competence.titre }}</h3>
+                        <p class="carte-competence__texte">{{ competence.description }}</p>
+
+                        <div class="carte-competence__logos">
+                            {% for logo in competence.logos %}
+                                <span class="logo-techno" title="{{ logo.nom }}">
+                                    {% if logo.cheminPublic %}
+                                        {# Un PDF ne s'affiche pas dans une balise img : on montre un repère. #}
+                                        {% if logo.cheminPublic ends with '.pdf' %}
+                                            <span class="logo-techno__fichier" aria-hidden="true">PDF</span>
+                                        {% else %}
+                                            <img src="{{ asset(logo.cheminPublic) }}" alt="" width="32" height="32" loading="lazy">
+                                        {% endif %}
+                                    {% endif %}
+                                    <span class="logo-techno__nom">{{ logo.nom }}</span>
+                                </span>
+                            {% else %}
+                                <span class="logo-techno__nom">{{ 'competences.aucun_logo'|trans }}</span>
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="projets__vide">{{ 'competences.aucune'|trans }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ---------------------------------------------------------------------
+       Contact : formulaire crème sur fond noir.
+       --------------------------------------------------------------------- #}
+    <section class="section" id="contact">
+        <div class="conteneur">
+            <h2 class="section__titre apparition">{{ textes.titreContact|trans({}, 'contenu') }}</h2>
+
+            <div class="contact">
+                {{ form_start(formulaire_contact, {attr: {class: 'formulaire-contact'}}) }}
+                    <div class="contact__grille">
+                        <div class="champ">
+                            {{ form_label(formulaire_contact.entreprise, 'contact.entreprise'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                            {{ form_widget(formulaire_contact.entreprise, {attr: {class: 'champ__saisie'}}) }}
+                            <div class="bloc-erreurs">{{ form_errors(formulaire_contact.entreprise) }}</div>
+                        </div>
+                        <div class="champ">
+                            {{ form_label(formulaire_contact.email, 'contact.email'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                            {{ form_widget(formulaire_contact.email, {attr: {class: 'champ__saisie'}}) }}
+                            <div class="bloc-erreurs">{{ form_errors(formulaire_contact.email) }}</div>
+                        </div>
+                        <div class="champ">
+                            {{ form_label(formulaire_contact.telephone, 'contact.telephone'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                            {{ form_widget(formulaire_contact.telephone, {attr: {class: 'champ__saisie'}}) }}
+                            <div class="bloc-erreurs">{{ form_errors(formulaire_contact.telephone) }}</div>
+                        </div>
+                        <div class="champ">
+                            {{ form_label(formulaire_contact.objet, 'contact.objet'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                            {{ form_widget(formulaire_contact.objet, {attr: {class: 'champ__saisie'}}) }}
+                            <div class="bloc-erreurs">{{ form_errors(formulaire_contact.objet) }}</div>
+                        </div>
+                        <div class="champ champ--large">
+                            {{ form_label(formulaire_contact.message, 'contact.message'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                            {{ form_widget(formulaire_contact.message, {attr: {class: 'champ__zone'}}) }}
+                            <div class="bloc-erreurs">{{ form_errors(formulaire_contact.message) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="contact__actions">
+                        <button type="submit" class="bouton-principal">{{ 'contact.envoyer'|trans }}</button>
+                    </div>
+                {{ form_end(formulaire_contact) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

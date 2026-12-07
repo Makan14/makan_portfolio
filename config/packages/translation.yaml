@@ -1,0 +1,8 @@
+framework:
+    # Le site est en français par défaut, avec repli sur le français.
+    default_locale: fr
+    enabled_locales: ['fr', 'en']
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks: ['fr']
+        providers:

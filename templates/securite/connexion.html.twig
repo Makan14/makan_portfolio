@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'securite.connexion_titre'|trans }}{% endblock %}
+{% block classe_corps %}page-formulaire{% endblock %}
+
+{% block corps %}
+    <section class="page-authentification">
+        <div class="conteneur">
+            <div class="carte-formulaire">
+                <h1 class="carte-formulaire__titre">{{ 'securite.connexion_titre'|trans }}</h1>
+                <p class="carte-formulaire__intro">{{ 'securite.connexion_intro'|trans }}</p>
+
+                {% if erreur %}
+                    <div class="alete alete--erreur" role="alert">
+                        {{ 'securite.identifiants_invalides'|trans }}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_connexion') }}">
+                    <div class="champ">
+                        <label class="champ__etiquette" for="email">{{ 'securite.email'|trans }}</label>
+                        <input class="champ__saisie" type="email" id="email" name="_username"
+                               value="{{ dernier_email }}" autocomplete="username" required autofocus>
+                    </div>
+
+                    <div class="champ">
+                        <label class="champ__etiquette" for="mot-de-passe">{{ 'securite.mot_de_passe'|trans }}</label>
+                        <input class="champ__saisie" type="password" id="mot-de-passe" name="_password"
+                               autocomplete="current-password" required>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <div class="carte-formulaire__actions">
+                        <button type="submit" class="bouton-principal">{{ 'securite.se_connecter'|trans }}</button>
+                    </div>
+                </form>
+
+                <p class="carte-formulaire__note">
+                    <a href="{{ path('app_accueil') }}">{{ 'securite.retour_site'|trans }}</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

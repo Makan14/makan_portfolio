@@ -1,0 +1,33 @@
+{# =========================================================================
+   Carte projet.
+   L'image et le bouton « Voir le projet » ouvrent la même adresse : le site
+   du projet, dans le même onglet. Si aucun lien n'est renseigné, les deux
+   mènent à la fiche interne du projet.
+   Paramètres : projet (obligatoire).
+   ========================================================================= #}
+{% set cheminImage = projet.image ? asset('uploads/projets/' ~ projet.image) : null %}
+{% set adresse = projet.lien ?: path('app_projet_detail', {slug: projet.slug}) %}
+
+<article class="carte-projet apparition" data-categorie-projet="{{ projet.categorie.value }}">
+    <a class="carte-projet__image" href="{{ adresse }}"
+       aria-label="{{ 'projets.ouvrir'|trans({'%nom%': projet.nom}) }}">
+        {% if cheminImage %}
+            <img src="{{ cheminImage }}" alt="{{ 'projets.image_de'|trans({'%nom%': projet.nom}) }}" loading="lazy" width="640" height="400">
+        {% else %}
+            <span class="carte-projet__image-vide">{{ projet.categorie.label()|trans }}</span>
+        {% endif %}
+    </a>
+
+    <div class="carte-projet__corps">
+        <h3 class="carte-projet__nom">{{ projet.nom }}</h3>
+        <p class="carte-projet__texte">{{ projet.description }}</p>
+    </div>
+
+    <div class="carte-projet__pied">
+        <span class="carte-projet__categorie">{{ projet.categorie.label()|trans }}</span>
+        <a class="bouton-projet" href="{{ adresse }}">
+            {{ 'projets.voir'|trans }}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+    </div>
+</article>

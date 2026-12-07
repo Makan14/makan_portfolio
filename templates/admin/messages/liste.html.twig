@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.messages'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.messages'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.messages_texte'|trans({'%nombre%': messages_non_lus}) }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {% if messages is empty %}
+            <p class="panneau__vide">{{ 'admin.aucun_message'|trans }}</p>
+        {% else %}
+            <ul class="liste-messages">
+                {% for message in messages %}
+                    <li class="liste-messages__ligne{{ message.lu ? '' : ' est-non-lu' }}">
+                        <a href="{{ path('app_admin_message_detail', {reference: message.reference}) }}">
+                            <span class="liste-messages__objet">{{ message.objet }}</span>
+                            <span class="liste-messages__meta">
+                                {{ message.entreprise ?: message.email }} — {{ message.dateEnvoi|date('d/m/Y H:i') }}
+                            </span>
+                        </a>
+                        <form method="post" action="{{ path('app_admin_message_supprimer', {reference: message.reference}) }}"
+                              onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supprimer_message_' ~ message.reference) }}">
+                            <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

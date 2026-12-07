@@ -1,0 +1,49 @@
+security:
+    # Hachage des mots de passe des utilisateurs.
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # Source des utilisateurs : la table utilisateur.
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Utilisateur
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: app_connexion
+                check_path: app_connexion
+                enable_csrf: true
+                default_target_path: app_tableau_de_bord
+                username_parameter: _username
+                password_parameter: _password
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
+                always_use_default_target_path: true
+            logout:
+                path: app_deconnexion
+                target: app_accueil
+                invalidate_session: true
+
+    # Seul le propriétaire connecté accède au back-office.
+    access_control:
+        - { path: ^/(connexion|inscription|contact|langue|$), roles: PUBLIC_ACCESS }
+        - { path: ^/projets, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/, roles: ROLE_ADMIN }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

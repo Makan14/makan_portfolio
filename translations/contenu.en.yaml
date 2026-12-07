@@ -1,0 +1,12 @@
+# Traduction des textes libres saisis dans l'espace privé.
+# La clé est le texte français : un texte inconnu reste affiché tel quel.
+"Accueil": "Home"
+"Projets": "Projects"
+"Compétences": "Skills"
+"Contact": "Contact"
+"Makan MACALOU": "Makan MACALOU"
+"Développeur": "Full Stack"
+"Full Stack": "developer"
+"Je conçois et développe des applications web complètes, de l'interface aux bases de données, avec Symfony, PHP et JavaScript.": "I design and build complete web applications, from the interface to the database, with Symfony, PHP and JavaScript."
+"Explore mon portfolio": "Explore my portfolio"
+"Les technologies que j'utilise au quotidien, du prototype à la mise en production.": "The technologies I use every day, from prototype to production."

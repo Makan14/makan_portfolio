@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'securite.inscription_titre'|trans }}{% endblock %}
+{% block classe_corps %}page-formulaire{% endblock %}
+
+{% block corps %}
+    <section class="page-authentification">
+        <div class="conteneur">
+            <div class="carte-formulaire">
+                <h1 class="carte-formulaire__titre">{{ 'securite.inscription_titre'|trans }}</h1>
+                <p class="carte-formulaire__intro">{{ 'securite.inscription_intro'|trans }}</p>
+
+                {{ form_start(formulaire, {attr: {class: 'formulaire-inscription'}}) }}
+                    <div class="champ">
+                        {{ form_label(formulaire.email, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                        {{ form_widget(formulaire.email, {attr: {class: 'champ__saisie'}}) }}
+                        <div class="bloc-erreurs">{{ form_errors(formulaire.email) }}</div>
+                    </div>
+
+                    {# Champ répété : le premier libellé reste « Mot de passe »,
+                       le second indique la confirmation. #}
+                    {# Les contraintes du champ répété s'appliquent à chacun des
+                       deux sous-champs : les erreurs sont donc affichées sous
+                       le champ concerné. #}
+                    <div class="champ">
+                        {{ form_label(formulaire.motDePasseEnClair.first, 'securite.mot_de_passe'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                        {{ form_widget(formulaire.motDePasseEnClair.first, {attr: {class: 'champ__saisie'}}) }}
+                        <div class="bloc-erreurs">{{ form_errors(formulaire.motDePasseEnClair.first) }}</div>
+                    </div>
+
+                    <div class="champ">
+                        {{ form_label(formulaire.motDePasseEnClair.second, 'securite.confirmer_mot_de_passe'|trans, {label_attr: {class: 'champ__etiquette'}}) }}
+                        {{ form_widget(formulaire.motDePasseEnClair.second, {attr: {class: 'champ__saisie'}}) }}
+                        <div class="bloc-erreurs">{{ form_errors(formulaire.motDePasseEnClair.second) }}</div>
+                        {{ form_errors(formulaire.motDePasseEnClair) }}
+                    </div>
+
+                    {# Jeton CSRF du formulaire. #}
+                    {{ form_widget(formulaire._token) }}
+
+                    <div class="carte-formulaire__actions">
+                        <button type="submit" class="bouton-principal">{{ 'securite.creer_compte'|trans }}</button>
+                    </div>
+                {{ form_end(formulaire, {render_rest: false}) }}
+
+                <p class="carte-formulaire__note">{{ 'securite.inscription_note'|trans }}</p>
+                <p class="carte-formulaire__note">
+                    <a href="{{ path('app_accueil') }}">{{ 'securite.retour_site'|trans }}</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

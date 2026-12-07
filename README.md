@@ -1,0 +1,425 @@
+# Portfolio Makan Macalou
+
+Portfolio personnel développé avec **Symfony 7.4**, **PHP 8.2 ou plus**, **MySQL/MariaDB** et **Twig**.
+Le site présente les projets, les compétences et un formulaire de contact, avec un espace privé
+permettant de gérer tout le contenu sans toucher au code.
+
+## Sommaire
+
+1. [Fonctionnalités](#fonctionnalités)
+2. [Compétences démontrées](#compétences-démontrées)
+3. [Installation sous Windows avec XAMPP](#installation-sous-windows-avec-xampp)
+4. [Configuration du compte administrateur](#configuration-du-compte-administrateur)
+5. [Envoi des emails avec Gmail](#envoi-des-emails-avec-gmail)
+6. [Structure du projet](#structure-du-projet)
+7. [Modifier les textes, les icônes et la navigation](#modifier-les-textes-les-icônes-et-la-navigation)
+8. [Tests](#tests)
+9. [Cinq passes de vérification avant production](#cinq-passes-de-vérification-avant-production)
+
+## Fonctionnalités
+
+- **Page d'accueil** en un seul défilement : présentation, projets, compétences, contact.
+- **Bouton « Explore mon portfolio »** avec défilement animé vers la section des projets.
+- **Filtres de projets** : Tous, Front end, Back end, Full-Stack, Appli mobile, avec compteurs.
+- **Cartes projets crème** : image, nom, description, catégorie et bouton « Voir le projet ».
+  L'image comme le bouton ouvrent le projet dans le même onglet.
+- **Compétences** organisées en blocs (Full-Stack, Front-end, IA et outils).
+- **Logos des compétences gérés depuis l'espace privé** : envoi d'un fichier (PNG, JPG, WebP,
+  SVG ou PDF, 8 Mo max), nom affiché, ordre, modification et suppression. Aucune icône n'est
+  codée en dur.
+- **Envoi direct des logos depuis la fiche d'une compétence** : un ou plusieurs fichiers
+  choisis dans l'explorateur créent aussitôt les logos et les rattachent au bloc.
+- **Textes de l'accueil modifiables** depuis l'espace privé : nom, titre (partie blanche et partie
+  orange), sous-titre, libellé du bouton, titres des sections Projets, Compétences et Contact.
+- **Icônes de réseaux sociaux modifiables** : image envoyée, lien libre, ordre et visibilité.
+  Elles s'affichent en haut à gauche sur toutes les pages.
+- **Barre de navigation modifiable** : ajout, modification, ordre et suppression des liens,
+  avec ancres de la page d'accueil ou adresses complètes.
+- **Formulaire de contact** : nom de l'entreprise, email, téléphone, objet et message.
+  Chaque message est enregistré en base puis envoyé par email.
+- **Multilingue** français / anglais, mémorisé en session : interface publique, espace privé,
+  libellés de formulaires, messages de validation, confirmations et emails sont traduits.
+- **Thème sombre et thème clair**, mémorisé dans le navigateur.
+- **Espace privé** complet : textes de l'accueil, réseaux sociaux, navigation, projets,
+  compétences, logos, messages, compte.
+- **Responsive** : ordinateur, tablette et téléphone.
+
+### Règles respectées sur les URL
+
+- Aucune adresse ne contient `/admin` : le back-office est servi depuis `/espace-prive`.
+- Aucun identifiant numérique n'apparaît dans une URL : les projets et les compétences
+  utilisent un **slug**, les messages une **référence aléatoire de 16 caractères hexadécimaux**.
+- La suppression du compte cible toujours l'utilisateur connecté : aucun paramètre d'URL
+  ne permet de viser un autre compte.
+
+## Compétences démontrées
+
+| Domaine | Mise en œuvre dans ce projet |
+| --- | --- |
+| Architecture MVC | Contrôleurs, entités Doctrine, repositories, formulaires Symfony, templates Twig |
+| Modélisation | Quatre entités reliées à une base MySQL, migration versionnée |
+| Sécurité | Hachage des mots de passe, pare-feu Symfony, jetons CSRF sur chaque formulaire |
+| Validation | Contraintes sur les entités, messages d'erreur en français |
+| Upload de fichiers | Service `EnvoiImage` : nom aléatoire, remplacement et suppression (projets et logos) |
+| Emails | `TemplatedEmail` avec Gmail SMTP, message conservé en base si l'envoi échoue |
+| Multilingue | Fichiers `translations/messages.fr.yaml` et `.en.yaml`, sélecteur de langue |
+| Accessibilité | Lien d'évitement, attributs ARIA, contrastes, respect de `prefers-reduced-motion` |
+| Responsive | Grilles fluides, menu mobile, tableaux transformés en fiches |
+| Qualité | 35 tests PHPUnit (entités, repositories, contrôleurs, CRUD des logos) |
+
+## Installation sous Windows avec XAMPP
+
+### 1. Préparer les outils
+
+- XAMPP avec **PHP 8.2 ou plus** (Apache et MySQL démarrés depuis le panneau XAMPP).
+- **Composer** installé et disponible dans le terminal.
+- Le dossier du projet placé dans `C:\xampp\htdocs\portfolio`.
+
+### 2. Créer la base de données
+
+Ouvrir `http://localhost/phpmyadmin`, puis l'onglet **SQL** et exécuter :
+
+```sql
+CREATE DATABASE portfolio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 3. Installer les dépendances
+
+```powershell
+cd C:\xampp\htdocs\portfolio
+composer install
+```
+
+### 4. Renseigner le fichier `.env.local`
+
+Créer un fichier `.env.local` à la racine du projet :
+
+```dotenv
+APP_ENV=dev
+APP_SECRET=remplacer-par-une-chaine-aleatoire
+DATABASE_URL="mysql://root:@127.0.0.1:3306/portfolio?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+MAILER_DSN=smtp://makan.contact14@gmail.com:MOT_DE_PASSE_APPLICATION@smtp.gmail.com:587
+CONTACT_TO_EMAIL=makan.contact14@gmail.com
+MAILER_FROM=makan.contact14@gmail.com
+DEFAULT_URI=http://localhost:8000
+```
+
+### 5. Créer les tables et les données de démonstration
+
+```powershell
+php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load
+```
+
+### 6. Lancer le site
+
+Avec le serveur intégré de PHP (le plus simple) :
+
+```powershell
+php -S localhost:8000 -t public public/routeur-dev.php
+```
+
+Le fichier `public/routeur-dev.php` sert correctement les fichiers CSS, JavaScript,
+images et polices, puis transmet le reste à Symfony. Le site est visible sur
+`http://localhost:8000`.
+
+Avec Apache et XAMPP, la racine du site doit pointer vers le dossier `public`.
+Le plus fiable reste un virtual host :
+
+```apache
+<VirtualHost *:80>
+    ServerName portfolio.local
+    DocumentRoot "C:/xampp/htdocs/portfolio/public"
+
+    <Directory "C:/xampp/htdocs/portfolio/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Puis ajouter dans `C:\Windows\System32\drivers\etc\hosts` :
+
+```text
+127.0.0.1 portfolio.local
+```
+
+## Configuration du compte administrateur
+
+L'inscription est ouverte **une seule fois**, tant qu'aucun compte n'existe :
+
+1. Ouvrir `http://localhost:8000/inscription`.
+2. Saisir un email et un mot de passe de **10 caractères minimum**.
+3. Se connecter sur `http://localhost:8000/connexion`.
+
+Comportements attendus :
+
+- Dès que le compte existe, `/inscription` renvoie vers `/connexion`.
+- La suppression du compte, depuis `/espace-prive/compte`, ferme la session et
+  **réouvre l'inscription** : un nouveau compte peut être créé.
+- Aucun identifiant n'est transmis dans l'URL pour viser un compte.
+
+### Aucun compte de démonstration
+
+Les fixtures ne créent **aucun compte administrateur** : elles ne contiennent que
+les projets, les compétences et les messages fictifs. Le compte est donc créé par
+toi, une seule fois.
+
+Procédure complète, de la base vide au premier accès :
+
+```powershell
+php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load
+php -S localhost:8000 -t public public/routeur-dev.php
+```
+
+1. Ouvrir `http://localhost:8000/inscription` : le formulaire s'affiche, car aucun
+   compte n'existe encore.
+2. Choisir ton email et un mot de passe de **10 caractères minimum**.
+3. Le site redirige vers `/connexion` avec le message « Compte créé ».
+4. Se connecter : l'accès à `/espace-prive` est ouvert.
+
+L'inscription se referme ensuite définitivement. Si tu oublies ton mot de passe,
+la seule solution est de supprimer le compte depuis `/espace-prive/compte`
+(ou de vider la table `utilisateur` dans phpMyAdmin) : l'inscription se réouvre
+et tu peux créer un nouveau compte.
+
+En production, `doctrine:fixtures:load` **n'est pas exécuté** : la base reste
+vide, le site affiche les sections Projets et Compétences sans contenu, et
+`/inscription` est la première page à ouvrir.
+
+## Envoi des emails avec Gmail
+
+1. Ouvrir le compte Google `makan.contact14@gmail.com`.
+2. Aller dans **Compte Google > Sécurité**.
+3. Activer la **validation en deux étapes**.
+4. Créer un **mot de passe des applications** (16 caractères).
+5. Copier ce mot de passe dans `MAILER_DSN`, à la place de `MOT_DE_PASSE_APPLICATION`.
+
+Le mot de passe Google habituel ne fonctionne pas : seul le mot de passe
+d'application est accepté par Gmail.
+
+En cas d'échec SMTP, le message reste enregistré en base et apparaît dans
+`/espace-prive/messages` : aucune demande n'est perdue.
+
+## Structure du projet
+
+```text
+portfolio/
+├─ config/                 Configuration Symfony (sécurité, doctrine, services)
+├─ migrations/             Migration SQL versionnée
+├─ public/
+│  ├─ assets/css/          style.css (variables :root), espace-prive.css, fonte.css
+│  ├─ assets/js/app.js     Thème, filtres, défilement, menu mobile
+│  ├─ assets/fonte/        Polices Poppins locales (woff2)
+│  ├─ uploads/logos/       Logos des compétences (envoyés depuis l'espace privé)
+│  ├─ uploads/reseaux/     Icônes de réseaux sociaux (envoyées depuis l'espace privé)
+│  ├─ uploads/projets/     Images des projets
+│  ├─ index.php            Point d'entrée en production
+│  └─ routeur-dev.php      Point d'entrée du serveur PHP de développement
+├─ src/
+│  ├─ Controller/          Pages publiques, sécurité, espace privé
+│  ├─ DataFixtures/        Données de démonstration
+│  ├─ Entity/              Utilisateur, Projet, Competence, Logo, MessageContact,
+│  │                       ParametreSite, ReseauSocial, LienNavigation
+│  ├─ Enum/                CategorieProjet
+│  ├─ Form/                Formulaires Symfony
+│  ├─ Repository/          Requêtes Doctrine
+│  ├─ Service/             EnvoiImage, EnvoiEmailContact
+│  └─ Twig/                SiteExtension (icônes et navigation de l'en-tête)
+├─ templates/              Twig : accueil, projets, sécurité, admin, emails
+├─ tests/                  PHPUnit : entités, repositories, contrôleurs
+└─ translations/           messages.fr.yaml, messages.en.yaml
+```
+
+## Gérer les fichiers images (écran Logos)
+
+L'écran **Logos** centralise toutes les images du site, rangées en trois catégories :
+
+| Catégorie | Usage | Formats | Taille | Dossier |
+| --- | --- | --- | --- | --- |
+| Réseaux sociaux | Icônes en haut à gauche | PNG, JPG, WebP, SVG | 2 Mo | `public/uploads/icones-reseaux` |
+| Projets | Images des cartes projets | PNG, JPG, WebP, SVG, PDF | 8 Mo | `public/uploads/icones-projets` |
+| Compétences | Logos sous les blocs | PNG, JPG, WebP, SVG, PDF | 8 Mo | `public/uploads/icones-competences` |
+
+Un fichier PDF n'est jamais affiché dans une balise `img` : l'accueil et le back-office montrent
+alors un repère « PDF ». Le filtre **Toutes / Réseaux sociaux / Projets / Compétences** en haut de
+la liste affiche les compteurs et limite la grille à la catégorie choisie.
+
+Changer la catégorie d'un fichier le déplace automatiquement dans le bon dossier, sans le
+renvoyer : ouvrir **Modifier**, choisir une autre catégorie, enregistrer.
+
+## Gérer les logos des compétences
+
+Les logos ne sont plus écrits dans le code : ils sont envoyés depuis le back-office.
+
+1. Se connecter, puis ouvrir **Logos** dans le menu de gauche (`/espace-prive/logos`).
+2. Cliquer sur **Nouveau logo**.
+3. Renseigner :
+   - **Nom affiché** : le texte écrit à droite du logo, par exemple « Symfony » ;
+   - **Fichier du logo** : PNG, JPG, WebP, SVG ou PDF, 8 Mo maximum, fond transparent conseillé ;
+   - **Ordre d'affichage** : les petits nombres passent en premier.
+4. Enregistrer. Le logo apparaît dans la liste avec son aperçu.
+5. Ouvrir **Compétences**, modifier un bloc, sélectionner un ou plusieurs logos
+   (Ctrl + clic, ou Cmd + clic sur Mac), puis enregistrer.
+
+### Envoyer des logos directement depuis une compétence
+
+Ouvrir **Compétences**, puis un bloc (ou **Nouveau bloc**). Sous la liste des logos, la ligne
+**Ajouter des logos depuis mon ordinateur** ouvre l'explorateur de fichiers : plusieurs
+fichiers peuvent être sélectionnés d'un coup. À l'enregistrement :
+
+- un logo est créé pour chaque fichier, avec pour nom le nom du fichier (« symfony-logo.png »
+  devient « Symfony logo », modifiable ensuite dans **Logos » Modifier**) ;
+- chaque logo est rattaché au bloc en cours et placé à la fin de la liste ;
+- les fichiers PDF sont acceptés : sur l'accueil, un repère « PDF » remplace l'image, car un
+  PDF ne peut pas s'afficher dans une balise `img`.
+
+La ligne d'envoi est placée juste sous la liste **Logos affichés**, avant l'ordre d'affichage.
+Le bouton orange des formulaires s'appelle **Ajouter** dans tout l'espace privé (accueil,
+réseaux sociaux, barre de navigation, projets, compétences, logos).
+
+### Logos déjà présents mais invisibles
+
+Une base installée sans les données de démonstration peut contenir les logos sans qu'aucun
+bloc ne les affiche : les cadres indiquent alors « Les logos de ce bloc arrivent bientôt ».
+La migration `Version20261207010000` rétablit les rattachements d'origine (Cloud Shell et
+Colonne pour Full-Stack, Raycast pour Front-end, Gemini, Cloud Shell et Raycast pour IA et
+outils). Elle ne touche pas aux blocs qui ont déjà au moins un logo. Pour rattacher d'autres
+logos, il suffit de cocher dans la liste puis d'enregistrer.
+
+Points à connaître :
+
+- Supprimer un logo le retire automatiquement de tous les blocs qui l'utilisaient.
+- Modifier un logo sans envoyer de nouvelle image conserve le fichier existant.
+- Remplacer l'image d'un logo supprime proprement l'ancien fichier du dossier `public/uploads/logos`.
+- Les URL utilisent le slug du logo (`/espace-prive/logos/symfony/modifier`) : aucun identifiant numérique.
+
+## Modifier les textes, les icônes et la navigation
+
+Trois écrans de l'espace privé permettent de changer le contenu de l'accueil sans toucher au code.
+
+### 1. Textes accueil (`/espace-prive/textes-accueil`)
+
+Un seul formulaire regroupe : le nom affiché en haut du site, le titre principal et sa partie
+orange (« Développeur » / « Full Stack »), le texte sous le titre, le libellé du bouton de
+défilement et les titres des sections Projets, Compétences et Contact.
+
+La ligne de réglages est unique : elle est créée automatiquement avec des valeurs par défaut
+si elle n'existe pas encore, le site reste donc affichable sur une base vide.
+
+Sur la même page, deux jeux de pastilles règlent la couleur du titre : une teinte pour le
+titre principal, une pour la partie accentuée (`defaut`, `orange`, `creme`, `gris`, `blanc`).
+La valeur `defaut` suit le thème : blanc en sombre, noir en clair.
+
+### 2. Réseaux sociaux (`/espace-prive/reseaux`)
+
+Chaque icône possède trois informations :
+
+- **Nom** : sert de texte alternatif et de libellé pour les lecteurs d'écran ;
+- **Icône** : PNG, JPG, WebP ou SVG, 1 Mo maximum, format carré conseillé ;
+- **Lien** : adresse libre ouverte au clic (`https://…`), validée par le formulaire.
+
+L'ordre d'affichage se règle par un nombre : les plus petits passent en premier, de gauche à
+droite. Une icône décochée « Afficher sur le site » reste enregistrée mais n'apparaît pas.
+Les images sont rangées dans `public/uploads/reseaux`, et l'ancien fichier est supprimé
+lorsqu'une icône est remplacée ou supprimée.
+
+### 3. Barre de navigation (`/espace-prive/navigation`)
+
+Chaque lien possède un **texte** et une **destination**, qui peut être :
+
+- une ancre de la page d'accueil : `#projets`, `#competences`, `#contact` ;
+- une adresse complète : `https://exemple.fr` ;
+- un chemin du site : `/projets/webblog`.
+
+Toute autre valeur (`javascript:…` par exemple) est refusée par la validation. Les ancres sont
+préfixées par l'adresse d'accueil, les adresses externes s'ouvrent dans un nouvel onglet.
+
+### Contenu posé à l'installation
+
+La migration `Version20261206230000` inscrit le contenu d'origine : les quatre liens
+Accueil, Projets, Compétences et Contact, les icônes GitHub et LinkedIn avec leurs liens,
+et les textes par défaut de l'accueil. Rien ne disparaît donc de l'en-tête sur une base
+existante, et rien n'est écrasé :
+
+- si la table des liens est vide, les quatre liens sont ajoutés un par un ;
+- les icônes ne sont ajoutées que si vous n'en avez encore créé aucune ;
+- la fiche de textes n'est créée que si elle n'existe pas.
+
+`doctrine:fixtures:load` n'est pas nécessaire : il viderait vos projets, vos messages et
+votre compte. Le contenu de départ arrive avec `doctrine:migrations:migrate`.
+
+### Points à connaître
+
+- Les icônes de réseaux et les liens de navigation sont lus une fois par requête par
+  `App\Twig\SiteExtension`, puis réutilisés : l'en-tête reste identique sur toutes les pages.
+- Les URL utilisent le slug (`/espace-prive/reseaux/github/modifier`) : aucun identifiant numérique.
+- Chaque suppression est protégée par un jeton CSRF propre à l'élément supprimé.
+- Les trois écrans sont réservés à l'administrateur connecté ; les adresses renvoient vers
+  `/connexion` pour un visiteur.
+
+## Traductions
+
+Tout le site existe en français et en anglais. Quatre fichiers couvrent l'ensemble :
+
+| Fichier | Contenu |
+| --- | --- |
+| `translations/messages.{fr,en}.yaml` | Interface publique, espace privé, noms des couleurs, confirmations (`flash.…`) |
+| `translations/validators.{fr,en}.yaml` | Messages de validation des formulaires (`validation.…`) |
+| `translations/contenu.en.yaml` | Textes libres saisis dans l'espace privé : la clé est le texte français |
+
+Changer la langue des textes de l'accueil ou d'un lien de navigation :
+
+1. saisir le texte **en français** dans l'espace privé (langue de référence) ;
+2. ouvrir `translations/contenu.en.yaml` et ajouter la ligne
+   `"Texte français": "English text"` ;
+3. rien d'autre à faire : un texte sans traduction reste affiché tel quel.
+
+Les libellés, aides et exemples des formulaires utilisent des clés (`champ.…`) : ils suivent
+donc la langue choisie, y compris à l'intérieur du back-office.
+
+## Tests
+
+La base de test est séparée (`portfolio_test`). Elle se crée une seule fois :
+
+```powershell
+php bin/console doctrine:database:create --env=test
+php bin/console doctrine:migrations:migrate --env=test
+```
+
+Puis lancer la suite :
+
+```powershell
+php bin/phpunit
+```
+
+Résultat attendu :
+
+```text
+OK (50 tests, 286 assertions)
+```
+
+## Cinq passes de vérification avant production
+
+1. **Fonctionnelle** — Parcourir l'accueil, filtrer les projets, ouvrir une fiche,
+   envoyer un message, se connecter, créer puis supprimer un projet, un bloc de
+   compétences et un message.
+2. **Sécurité** — Vérifier qu'aucune URL ne contient `/admin` ni `{id}`, que
+   `/espace-prive` redirige un visiteur anonyme, et que les formulaires refusent
+   un jeton CSRF invalide.
+3. **Données** — Lancer `php bin/console doctrine:schema:validate` et vérifier que
+   le schéma correspond au mapping.
+4. **Tests** — Lancer `php bin/phpunit` et obtenir `OK`.
+5. **Affichage** — Tester sur ordinateur, tablette (768 px) et téléphone (390 px),
+   en thème sombre et en thème clair, en français et en anglais, et vérifier que
+   la page reste utilisable sans JavaScript.
+
+## Mise en production
+
+1. `APP_ENV=prod` et `APP_DEBUG=0` dans `.env.local`.
+2. `composer install --no-dev --optimize-autoloader`.
+3. `php bin/console cache:clear` puis `php bin/console cache:warmup`.
+4. Le document root du serveur pointe vers `public/`.
+5. Les dossiers `public/uploads/` et `var/` doivent être accessibles en écriture.
+6. Le fichier `.env.local` ne doit jamais être publié dans un dépôt Git.

@@ -1,0 +1,26 @@
+# Configuration du cœur du framework.
+# Voir https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Langue par défaut du site.
+    default_locale: fr
+
+    # Protection CSRF pour les formulaires et les suppressions.
+    csrf_protection: true
+
+    # Session : cookie inaccessible en JavaScript et limité au même site.
+    session:
+        handler_id: null
+        cookie_httponly: true
+        cookie_samesite: lax
+
+    # Adresse de base utilisée en console pour générer les URL absolues.
+    router:
+        default_uri: '%env(DEFAULT_URI)%'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

@@ -1,0 +1,34 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.compte'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.compte'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.compte_texte'|trans }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        <dl class="details-message">
+            <dt>{{ 'securite.email'|trans }}</dt>
+            <dd>{{ utilisateur.email }}</dd>
+            <dt>{{ 'admin.role'|trans }}</dt>
+            <dd>{{ 'admin.administrateur'|trans }}</dd>
+            <dt>{{ 'admin.compte_cree'|trans }}</dt>
+            <dd>{{ utilisateur.dateInscription|date('d/m/Y') }}</dd>
+        </dl>
+    </div>
+
+    <div class="panneau panneau--danger">
+        <h2 class="panneau__titre">{{ 'admin.supprimer_compte'|trans }}</h2>
+        <p class="panneau__texte">{{ 'admin.supprimer_compte_aide'|trans }}</p>
+
+        <form method="post" action="{{ path('app_admin_compte_supprimer') }}"
+              onsubmit="return confirm('{{ 'admin.confirmer_suppression_compte'|trans }}');">
+            <input type="hidden" name="_token" value="{{ csrf_token('supprimer_compte') }}">
+            <button type="submit" class="bouton-danger">{{ 'admin.supprimer_compte_bouton'|trans }}</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{# =========================================================================
+   Gabarit de l'espace privé : barre latérale de navigation et zone de
+   contenu. Aucune URL ne contient d'identifiant numérique.
+   ========================================================================= #}
+{% extends 'base.html.twig' %}
+
+{% block corps %}
+    <div class="espace-prive">
+        <aside class="espace-prive__menu">
+            <p class="espace-prive__titre">{{ 'admin.titre'|trans }}</p>
+
+            <nav aria-label="{{ 'admin.navigation'|trans }}">
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') == 'app_tableau_de_bord' ? ' est-actif' : '' }}"
+                   href="{{ path('app_tableau_de_bord') }}">{{ 'admin.vue_ensemble'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_contenu_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_contenu_modifier') }}">{{ 'admin.textes_accueil'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_reseau_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_reseau_liste') }}">{{ 'admin.reseaux'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_navigation_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_navigation_liste') }}">{{ 'admin.navigation_liens'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_projet_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_projet_liste') }}">{{ 'admin.projets'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_competence_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_competence_liste') }}">{{ 'admin.competences'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_logo_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_logo_liste') }}">{{ 'admin.logos'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_message_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_message_liste') }}">{{ 'admin.messages'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_compte_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_compte_detail') }}">{{ 'admin.compte'|trans }}</a>
+            </nav>
+
+            <div class="espace-prive__pied">
+                <a class="espace-prive__lien" href="{{ path('app_accueil') }}">{{ 'admin.voir_site'|trans }}</a>
+                <a class="espace-prive__lien" href="{{ path('app_deconnexion') }}">{{ 'admin.deconnexion'|trans }}</a>
+            </div>
+        </aside>
+
+        <div class="espace-prive__contenu">
+            {% block contenu_admin %}{% endblock %}
+        </div>
+    </div>
+{% endblock %}

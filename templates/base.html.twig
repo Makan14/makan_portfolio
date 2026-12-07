@@ -1,0 +1,77 @@
+{# =========================================================================
+   Gabarit principal : en-tête fixe, contenu, pied de page.
+   Les blocs stylesheets et javascripts permettent aux pages d'ajouter
+   leurs propres ressources sans les inclure deux fois.
+   ========================================================================= #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}" data-theme="sombre">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="{% block description %}{{ 'meta.description'|trans }}{% endblock %}">
+
+        <title>{% block title %}Makan Macalou — Développeur Full Stack{% endblock %}</title>
+
+        {# Favicon dessiné en SVG : aucun fichier externe requis. #}
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0a0a'/><text x='32' y='44' font-family='Poppins,sans-serif' font-size='30' font-weight='700' fill='%23f08a24' text-anchor='middle'>M</text></svg>">
+
+        <link rel="preload" href="{{ asset('assets/fonte/poppins-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('assets/fonte/poppins-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="{{ asset('assets/css/fonte.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/espace-prive.css') }}">
+
+        {% block stylesheets %}{% endblock %}
+
+        {# Le thème choisi est appliqué avant l'affichage pour éviter un flash. #}
+        <script>
+            /* Signale que JavaScript est disponible : seules ces pages
+               utilisent les animations d'apparition au défilement. */
+            document.documentElement.classList.add('js');
+
+            (function () {
+                try {
+                    var theme = localStorage.getItem('portfolio-theme');
+                    if (theme === 'clair' || theme === 'sombre') {
+                        document.documentElement.setAttribute('data-theme', theme);
+                    }
+                } catch (e) {
+                    /* Stockage indisponible : le thème sombre reste appliqué. */
+                }
+            })();
+        </script>
+    </head>
+    <body class="{% block classe_corps %}{% endblock %}">
+        <a class="lien-evitement" href="#contenu">{{ 'accessibilite.aller_au_contenu'|trans }}</a>
+
+        {# Icônes et liens de navigation lus en base : modifiables depuis l'espace privé. #}
+        {% include 'partials/entete.html.twig' with {
+            reseaux: reseaux|default(reseaux_site()),
+            liens_navigation: liens_navigation|default(navigation_site())
+        } %}
+
+        {# Messages flash : succès ou erreur, affichés une seule fois. #}
+        <div class="conteneur">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alete alete--{{ type == 'succes' ? 'succes' : 'erreur' }}" role="status">
+                        {{ message|trans }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <main id="contenu">
+            {% block corps %}{% endblock %}
+        </main>
+
+        {% include 'partials/pied.html.twig' %}
+
+        <a href="#contenu" class="retour-haut" id="retour-haut" aria-label="{{ 'accessibilite.retour_haut'|trans }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+
+        <script src="{{ asset('assets/js/app.js') }}" defer></script>
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

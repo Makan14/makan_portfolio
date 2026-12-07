@@ -1,0 +1,70 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.textes_accueil'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.textes_accueil'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.textes_accueil_texte'|trans }}</p>
+        </div>
+        <a class="bouton-secondaire" href="{{ path('app_accueil') }}">{{ 'admin.voir_site'|trans }}</a>
+    </header>
+
+    {# Champ de formulaire prêt à l'emploi : étiquette, saisie, aide et erreurs. #}
+    {% macro champ(champ, classe) %}
+        <div class="champ{{ classe is defined ? ' ' ~ classe : '' }}">
+            {{ form_label(champ, null, {label_attr: {class: 'champ__etiquette'}}) }}
+            {% if champ.vars.name starts with 'couleur' %}
+                {{ form_widget(champ) }}
+            {% else %}
+                {{ form_widget(champ, {attr: {class: (champ.vars.name in ['sousTitre', 'introCompetences'] ? 'champ__zone' : 'champ__saisie')}}) }}
+            {% endif %}
+            {{ form_help(champ) }}
+            <div class="bloc-erreurs">{{ form_errors(champ) }}</div>
+        </div>
+    {% endmacro %}
+
+    {% import _self as gabarit %}
+
+    <div class="panneau">
+        {{ form_start(formulaire, {attr: {class: 'formulaire-admin'}}) }}
+
+            {# 1. Titre principal sur une ligne, couleurs juste en dessous. #}
+            <div class="champ champ--large">
+                {{ form_label(formulaire.titrePrincipal, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.titrePrincipal, {attr: {class: 'champ__saisie'}}) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.titrePrincipal) }}</div>
+            </div>
+
+            {{ gabarit.champ(formulaire.couleurTitre, 'champ--large') }}
+
+            {# 2. Partie accentuée du titre et sa couleur. #}
+            <div class="champ champ--large">
+                {{ form_label(formulaire.titreAccent, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                {{ form_widget(formulaire.titreAccent, {attr: {class: 'champ__saisie'}}) }}
+                <div class="bloc-erreurs">{{ form_errors(formulaire.titreAccent) }}</div>
+            </div>
+
+            {{ gabarit.champ(formulaire.couleurAccent, 'champ--large') }}
+
+            {{ gabarit.champ(formulaire.nomAffiche) }}
+            {{ gabarit.champ(formulaire.libelleBouton) }}
+
+            {{ gabarit.champ(formulaire.sousTitre, 'champ--large') }}
+
+            {# 3. Titres de sections : Projets et Compétences côte à côte, Contact en dessous. #}
+            <div class="formulaire-admin__grille">
+                {{ gabarit.champ(formulaire.titreProjets) }}
+                {{ gabarit.champ(formulaire.titreCompetences) }}
+            </div>
+
+            {{ gabarit.champ(formulaire.introCompetences, 'champ--large') }}
+            {{ gabarit.champ(formulaire.titreContact) }}
+
+            <div class="formulaire-admin__actions">
+                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

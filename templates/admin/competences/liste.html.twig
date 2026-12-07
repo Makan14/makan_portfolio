@@ -1,0 +1,55 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.competences'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.competences'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.competences_texte'|trans }}</p>
+        </div>
+        <a class="bouton-principal" href="{{ path('app_admin_competence_nouvelle') }}">{{ 'admin.nouveau_bloc'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        {% if competences is empty %}
+            <p class="panneau__vide">{{ 'admin.aucune_competence'|trans }}</p>
+        {% else %}
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'admin.titre_bloc'|trans }}</th>
+                        <th scope="col">{{ 'admin.logos'|trans }}</th>
+                        <th scope="col">{{ 'admin.ordre'|trans }}</th>
+                        <th scope="col">{{ 'admin.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for competence in competences %}
+                        <tr>
+                            <td data-etiquette="{{ 'admin.titre_bloc'|trans }}">{{ competence.titre }}</td>
+                            <td data-etiquette="{{ 'admin.logos'|trans }}">
+                                {% for logo in competence.logos %}
+                                    <span class="etiquette-techno">{{ logo.nom }}</span>
+                                {% else %}
+                                    <span class="etiquette-techno">{{ 'admin.aucun'|trans }}</span>
+                                {% endfor %}
+                            </td>
+                            <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ competence.position }}</td>
+                            <td data-etiquette="{{ 'admin.actions'|trans }}">
+                                <div class="actions-ligne">
+                                    <a class="lien-action" href="{{ path('app_admin_competence_modifier', {slug: competence.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                                    <form method="post" action="{{ path('app_admin_competence_supprimer', {slug: competence.slug}) }}"
+                                          onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer_competence_' ~ competence.slug) }}">
+                                        <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

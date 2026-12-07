@@ -1,0 +1,55 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.navigation_titre'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.navigation_titre'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.navigation_texte'|trans }}</p>
+        </div>
+        <a class="bouton-principal" href="{{ path('app_admin_navigation_nouveau') }}">{{ 'admin.nouveau_lien'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        {% if liens is empty %}
+            <p class="panneau__vide">{{ 'admin.aucun_lien'|trans }}</p>
+        {% else %}
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'admin.texte_lien'|trans }}</th>
+                        <th scope="col">{{ 'admin.destination'|trans }}</th>
+                        <th scope="col">{{ 'admin.ordre'|trans }}</th>
+                        <th scope="col">{{ 'admin.statut'|trans }}</th>
+                        <th scope="col">{{ 'admin.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lien in liens %}
+                        <tr>
+                            <td data-etiquette="{{ 'admin.texte_lien'|trans }}">{{ lien.libelle }}</td>
+                            <td data-etiquette="{{ 'admin.destination'|trans }}">{{ lien.cible }}</td>
+                            <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ lien.position }}</td>
+                            <td data-etiquette="{{ 'admin.statut'|trans }}">
+                                <span class="pastille{{ lien.actif ? ' pastille--active' : '' }}">
+                                    {{ lien.actif ? 'admin.publie'|trans : 'admin.brouillon'|trans }}
+                                </span>
+                            </td>
+                            <td data-etiquette="{{ 'admin.actions'|trans }}">
+                                <div class="actions-ligne">
+                                    <a class="lien-action" href="{{ path('app_admin_navigation_modifier', {slug: lien.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                                    <form method="post" action="{{ path('app_admin_navigation_supprimer', {slug: lien.slug}) }}"
+                                          onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer_lien_' ~ lien.slug) }}">
+                                        <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

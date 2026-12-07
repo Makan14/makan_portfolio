@@ -1,0 +1,53 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.reseaux'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.reseaux'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.reseaux_texte'|trans }}</p>
+        </div>
+        <a class="bouton-principal" href="{{ path('app_admin_reseau_nouveau') }}">{{ 'admin.nouvelle_icone'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        {% if reseaux is empty %}
+            <p class="panneau__vide">{{ 'admin.aucune_icone'|trans }}</p>
+        {% else %}
+            <div class="grille-logos">
+                {% for reseau in reseaux %}
+                    <article class="carte-logo">
+                        <div class="carte-logo__apercu">
+                            {% if reseau.cheminPublic %}
+                                <img src="{{ asset(reseau.cheminPublic) }}" alt="{{ reseau.nom }}" width="64" height="64" loading="lazy">
+                            {% else %}
+                                <span class="carte-logo__vide">{{ 'admin.sans_fichier'|trans }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="carte-logo__infos">
+                            <h2 class="carte-logo__nom">{{ reseau.nom }}</h2>
+                            <p class="carte-logo__meta">
+                                <a class="lien-action" href="{{ reseau.url }}" target="_blank" rel="noopener noreferrer">{{ reseau.url }}</a>
+                            </p>
+                            <p class="carte-logo__meta">
+                                {{ 'admin.ordre'|trans }} {{ reseau.position }}
+                                — {{ reseau.actif ? 'admin.publie'|trans : 'admin.brouillon'|trans }}
+                            </p>
+                        </div>
+
+                        <div class="actions-ligne">
+                            <a class="lien-action" href="{{ path('app_admin_reseau_modifier', {slug: reseau.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                            <form method="post" action="{{ path('app_admin_reseau_supprimer', {slug: reseau.slug}) }}"
+                                  onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supprimer_reseau_' ~ reseau.slug) }}">
+                                <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

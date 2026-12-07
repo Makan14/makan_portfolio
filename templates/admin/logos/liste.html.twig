@@ -1,0 +1,82 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.logos'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.logos'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.logos_texte'|trans }}</p>
+        </div>
+        <a class="bouton-principal"
+           href="{{ path('app_admin_logo_nouveau', categorie_active ? {categorie: categorie_active.value} : {}) }}">
+            {{ 'admin.nouveau_fichier'|trans }}
+        </a>
+    </header>
+
+    {# Trois catégories : chaque fichier rejoint la partie du site choisie. #}
+    <nav class="filtres-categories" aria-label="{{ 'admin.categories_fichiers'|trans }}">
+        <a class="filtres-categories__lien{{ categorie_active is null ? ' est-actif' : '' }}"
+           href="{{ path('app_admin_logo_liste') }}">
+            {{ 'admin.toutes_categories'|trans }} <span class="filtres-categories__nombre">{{ compteurs|reduce((total, nombre) => total + nombre) }}</span>
+        </a>
+        {% for categorie in categories %}
+            <a class="filtres-categories__lien{{ categorie_active == categorie ? ' est-actif' : '' }}"
+               href="{{ path('app_admin_logo_liste', {categorie: categorie.value}) }}">
+                {{ categorie.libelle|trans }} <span class="filtres-categories__nombre">{{ compteurs[categorie.value] }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if categorie_active %}
+        <p class="filtres-categories__aide">{{ categorie_active.description|trans }}</p>
+    {% endif %}
+
+    <div class="panneau">
+        {% if logos is empty %}
+            <p class="panneau__vide">
+                {{ categorie_active ? 'admin.aucun_fichier_categorie'|trans : 'admin.aucun_logo'|trans }}
+            </p>
+        {% else %}
+            <div class="grille-logos">
+                {% for logo in logos %}
+                    <article class="carte-logo">
+                        <div class="carte-logo__apercu">
+                            {% if logo.cheminPublic %}
+                                {% if logo.cheminPublic ends with '.pdf' %}
+                                    <span class="carte-logo__fichier">{{ 'admin.fichier_pdf'|trans }}</span>
+                                {% else %}
+                                    <img src="{{ asset(logo.cheminPublic) }}" alt="{{ logo.nom }}" width="80" height="80" loading="lazy">
+                                {% endif %}
+                            {% else %}
+                                <span class="carte-logo__vide">{{ 'admin.sans_fichier'|trans }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="carte-logo__infos">
+                            <h2 class="carte-logo__nom">{{ logo.nom }}</h2>
+                            <p class="carte-logo__meta">
+                                <span class="pastille">{{ logo.categorie.libelle|trans }}</span>
+                            </p>
+                            <p class="carte-logo__meta">
+                                {{ 'admin.ordre'|trans }} {{ logo.position }}
+                                {% if logo.categorie.value == 'competences' %}
+                                    — {{ logo.competences|length }} {{ 'admin.blocs'|trans }}
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <div class="actions-ligne">
+                            <a class="lien-action" href="{{ path('app_admin_logo_modifier', {slug: logo.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                            <form method="post" action="{{ path('app_admin_logo_supprimer', {slug: logo.slug}) }}"
+                                  onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supprimer_logo_' ~ logo.slug) }}">
+                                <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

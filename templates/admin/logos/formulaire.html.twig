@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ mode == 'creation' ? 'admin.nouveau_logo'|trans : 'admin.modifier_logo'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">
+                {{ mode == 'creation' ? 'admin.nouveau_logo'|trans : 'admin.modifier_logo'|trans }}
+            </h1>
+            <p class="entete-section__texte">{{ 'admin.logo_formulaire_texte'|trans }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {{ form_start(formulaire, {attr: {class: 'formulaire-admin', enctype: 'multipart/form-data'}}) }}
+            {# Catégorie actuelle du fichier : sert à le déplacer en cas de changement. #}
+            {% if mode == 'modification' %}
+                <input type="hidden" name="ancien_dossier" value="{{ logo.categorie.dossier }}">
+            {% endif %}
+            {% if logo.cheminPublic %}
+                <div class="logo-actuel">
+                    <img src="{{ asset(logo.cheminPublic) }}" alt="{{ logo.nom }}" width="96" height="96">
+                    <span>{{ 'admin.logo_actuel'|trans }}</span>
+                </div>
+            {% endif %}
+
+            <div class="formulaire-admin__grille">
+                {% for champ in formulaire %}
+                {% if champ.vars.name != '_token' %}
+                    <div class="champ{{ champ.vars.name == 'fichierLogo' ? ' champ--large' : '' }}">
+                        {{ form_label(champ, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                        {{ form_widget(champ, {attr: {class: 'champ__saisie'}}) }}
+                        {{ form_help(champ) }}
+                        <div class="bloc-erreurs">{{ form_errors(champ) }}</div>
+                    </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="formulaire-admin__actions">
+                <a class="bouton-secondaire" href="{{ path('app_admin_logo_liste') }}">{{ 'admin.annuler'|trans }}</a>
+                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

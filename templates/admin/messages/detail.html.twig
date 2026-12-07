@@ -1,0 +1,42 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ message.objet }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ message.objet }}</h1>
+            <p class="entete-section__texte">
+                {{ 'admin.recu_le'|trans({'%date%': message.dateEnvoi|date('d/m/Y à H:i')}) }}
+                — {{ 'admin.reference'|trans }} {{ message.reference }}
+            </p>
+        </div>
+        <a class="bouton-secondaire" href="{{ path('app_admin_message_liste') }}">{{ 'admin.retour_liste'|trans }}</a>
+    </header>
+
+    <div class="panneau">
+        <dl class="details-message">
+            <dt>{{ 'email.entreprise'|trans }}</dt>
+            <dd>{{ message.entreprise ?: '—' }}</dd>
+            <dt>{{ 'email.email'|trans }}</dt>
+            <dd><a class="lien-action" href="mailto:{{ message.email }}">{{ message.email }}</a></dd>
+            <dt>{{ 'email.telephone'|trans }}</dt>
+            <dd>{{ message.telephone ?: '—' }}</dd>
+            <dt>{{ 'email.objet'|trans }}</dt>
+            <dd>{{ message.objet }}</dd>
+            <dt>{{ 'admin.copie_email'|trans }}</dt>
+            <dd>{{ message.emailEnvoye ? 'admin.email_envoye'|trans : 'admin.email_non_envoye'|trans }}</dd>
+        </dl>
+
+        <p class="details-message__contenu">{{ message.message }}</p>
+
+        <div class="formulaire-admin__actions">
+            <form method="post" action="{{ path('app_admin_message_supprimer', {reference: message.reference}) }}"
+                  onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                <input type="hidden" name="_token" value="{{ csrf_token('supprimer_message_' ~ message.reference) }}">
+                <button type="submit" class="lien-danger">{{ 'admin.supprimer_message'|trans }}</button>
+            </form>
+            <a class="bouton-principal" href="mailto:{{ message.email }}?subject={{ 'admin.repondre_objet'|trans|url_encode }}">{{ 'admin.repondre'|trans }}</a>
+        </div>
+    </div>
+{% endblock %}

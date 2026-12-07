@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.vue_ensemble'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <h1 class="entete-section__titre">{{ 'admin.bonjour'|trans({'%email%': app.user.email}) }}</h1>
+        <p class="entete-section__texte">{{ 'admin.vue_ensemble_texte'|trans }}</p>
+    </header>
+
+    <div class="statistiques">
+        <div class="statistique">
+            <span class="statistique__valeur">{{ projets|length }}</span>
+            <span class="statistique__libelle">{{ 'admin.projets'|trans }}</span>
+        </div>
+        <div class="statistique">
+            <span class="statistique__valeur">{{ competences|length }}</span>
+            <span class="statistique__libelle">{{ 'admin.competences'|trans }}</span>
+        </div>
+        <div class="statistique">
+            <span class="statistique__valeur">{{ messages_non_lus }}</span>
+            <span class="statistique__libelle">{{ 'admin.messages_non_lus'|trans }}</span>
+        </div>
+    </div>
+
+    <section class="panneau">
+        <div class="panneau__entete">
+            <h2 class="panneau__titre">{{ 'admin.derniers_messages'|trans }}</h2>
+            <a class="lien-action" href="{{ path('app_admin_message_liste') }}">{{ 'admin.tout_voir'|trans }}</a>
+        </div>
+
+        {% if messages is empty %}
+            <p class="panneau__vide">{{ 'admin.aucun_message'|trans }}</p>
+        {% else %}
+            <ul class="liste-messages">
+                {% for message in messages %}
+                    <li class="liste-messages__ligne{{ message.lu ? '' : ' est-non-lu' }}">
+                        <a href="{{ path('app_admin_message_detail', {reference: message.reference}) }}">
+                            <span class="liste-messages__objet">{{ message.objet }}</span>
+                            <span class="liste-messages__meta">{{ message.email }} — {{ message.dateEnvoi|date('d/m/Y H:i') }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

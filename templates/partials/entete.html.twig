@@ -1,0 +1,53 @@
+{# =========================================================================
+   En-tête fixe : réseaux sociaux à gauche, navigation, langue et thème
+   à droite. Les liens GitHub et LinkedIn sont imposés par la maquette.
+   ========================================================================= #}
+<header class="entete">
+    <div class="conteneur entete__barre">
+        {# Icônes de réseaux sociaux : image et lien gérés depuis l'espace privé. #}
+        <div class="entete__reseaux">
+            {% for reseau in reseaux %}
+                <a class="reseau" href="{{ reseau.url }}" target="_blank" rel="noopener noreferrer"
+                   aria-label="{{ reseau.nom }}" title="{{ reseau.nom }}">
+                    {% if reseau.cheminPublic %}
+                        <img src="{{ asset(reseau.cheminPublic) }}" alt="" width="18" height="18" loading="lazy">
+                    {% else %}
+                        <span class="reseau__initiale">{{ reseau.nom|slice(0, 2) }}</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+
+        {# Liens de navigation : libellé et destination gérés depuis l'espace privé. #}
+        <nav class="entete__navigation" id="navigation-principale" aria-label="{{ 'entete.navigation'|trans }}">
+            {% for lien in liens_navigation %}
+                <a class="entete__lien" href="{{ lien.ancre ? path('app_accueil') ~ lien.cible : lien.cible }}"
+                   {% if not lien.ancre %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ lien.libelle|trans({}, 'contenu') }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="entete__actions">
+            <div class="langues" role="group" aria-label="{{ 'entete.langues'|trans }}">
+                {% for code, libelle in {'fr': 'FR', 'en': 'EN'} %}
+                    <a class="langues__lien{{ app.request.locale == code ? ' est-actif' : '' }}"
+                       href="{{ path('app_langue', {locale: code}) }}"
+                       hreflang="{{ code }}"
+                       {% if app.request.locale == code %}aria-current="true"{% endif %}>{{ libelle }}</a>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="bouton-theme" id="bouton-theme" aria-label="{{ 'entete.theme'|trans }}" title="{{ 'entete.theme'|trans }}">
+                <svg class="bouton-theme__soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+                <svg class="bouton-theme__lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            </button>
+
+            {% if app.user %}
+                <a class="entete__lien-prive" href="{{ path('app_tableau_de_bord') }}">{{ 'entete.espace_prive'|trans }}</a>
+            {% endif %}
+
+            <button type="button" class="bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="navigation-principale" aria-label="{{ 'entete.menu'|trans }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,790 @@
+/* =========================================================================
+   Espace privé et pages d'authentification.
+   Les variables générales viennent de style.css ; seules les variables
+   propres au back-office sont déclarées ici, toujours dans :root.
+   ========================================================================= */
+
+:root {
+    --largeur-menu-prive: 240px;
+    --couleur-danger: #b3261e;
+    --couleur-danger-clair: #d9534f;
+    --couleur-succes: #1c6b2f;
+    --rayon-panneau: 16px;
+}
+
+/* -------------------------------------------------------------------------
+   1. Pages d'authentification
+   ------------------------------------------------------------------------- */
+.page-authentification {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: calc(76px + var(--espace-l)) 0 var(--espace-l);
+}
+
+.carte-formulaire {
+    max-width: 460px;
+    margin: 0 auto;
+    background: var(--couleur-carte);
+    color: var(--couleur-texte-inverse);
+    border-radius: var(--rayon-carte);
+    padding: var(--espace-m);
+}
+
+.carte-formulaire__titre {
+    font-size: 1.6rem;
+    margin-bottom: 0.4rem;
+}
+
+.carte-formulaire__intro {
+    font-size: 0.9rem;
+    color: #4a4a4a;
+    margin-bottom: var(--espace-s);
+}
+
+.carte-formulaire__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--espace-s);
+}
+
+.carte-formulaire__note {
+    margin-top: var(--espace-s);
+    font-size: 0.82rem;
+    color: #4a4a4a;
+}
+
+.carte-formulaire__note a {
+    color: var(--couleur-accent-fonce);
+    text-decoration: underline;
+}
+
+/* -------------------------------------------------------------------------
+   2. Structure de l'espace privé
+   ------------------------------------------------------------------------- */
+.espace-prive {
+    display: grid;
+    grid-template-columns: var(--largeur-menu-prive) minmax(0, 1fr);
+    gap: var(--espace-m);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: calc(76px + var(--espace-m)) var(--espace-m) var(--espace-xl);
+}
+
+.espace-prive__menu {
+    position: sticky;
+    top: calc(76px + var(--espace-m));
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-xs);
+    padding: var(--espace-s);
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-panneau);
+    background: var(--couleur-fond-alt);
+}
+
+.espace-prive__titre {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--couleur-texte-secondaire);
+    padding: 0.25rem 0.5rem;
+}
+
+.espace-prive__menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.espace-prive__lien {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--couleur-texte);
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.espace-prive__lien:hover {
+    background: var(--couleur-survol);
+    color: var(--couleur-accent);
+}
+
+.espace-prive__lien.est-actif {
+    background: var(--couleur-survol);
+    color: var(--couleur-accent);
+    font-weight: var(--graisse-demi);
+}
+
+.espace-prive__pied {
+    margin-top: auto;
+    padding-top: var(--espace-s);
+    border-top: 1px solid var(--couleur-bordure);
+}
+
+.espace-prive__contenu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-m);
+    min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   3. En-têtes de section
+   ------------------------------------------------------------------------- */
+.entete-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espace-s);
+}
+
+.entete-section__titre {
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+}
+
+.entete-section__texte {
+    font-size: 0.88rem;
+    color: var(--couleur-texte-secondaire);
+    margin-top: 0.3rem;
+}
+
+/* -------------------------------------------------------------------------
+   4. Statistiques et panneaux
+   ------------------------------------------------------------------------- */
+.statistiques {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--espace-s);
+}
+
+.statistique {
+    padding: var(--espace-s);
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-panneau);
+    background: var(--couleur-fond-alt);
+}
+
+.statistique__valeur {
+    display: block;
+    font-size: 2rem;
+    font-weight: var(--graisse-demi);
+    color: var(--couleur-accent);
+    line-height: 1.1;
+}
+
+.statistique__libelle {
+    font-size: 0.8rem;
+    color: var(--couleur-texte-secondaire);
+}
+
+.panneau {
+    padding: var(--espace-m);
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-panneau);
+    background: var(--couleur-fond-alt);
+}
+
+.panneau--danger {
+    border-color: rgba(179, 38, 30, 0.5);
+}
+
+.panneau__entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    margin-bottom: var(--espace-s);
+}
+
+.panneau__titre {
+    font-size: 1.15rem;
+}
+
+.panneau__texte {
+    font-size: 0.88rem;
+    color: var(--couleur-texte-secondaire);
+    margin-bottom: var(--espace-s);
+}
+
+.panneau__vide {
+    font-size: 0.9rem;
+    color: var(--couleur-texte-secondaire);
+    text-align: center;
+    padding: var(--espace-m) 0;
+}
+
+/* -------------------------------------------------------------------------
+   5. Tableaux
+   ------------------------------------------------------------------------- */
+.tableau {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.tableau th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--couleur-texte-secondaire);
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--couleur-bordure);
+    font-weight: var(--graisse-demi);
+}
+
+.tableau td {
+    padding: 0.7rem;
+    border-bottom: 1px solid var(--couleur-bordure);
+    vertical-align: middle;
+}
+
+.tableau tr:last-child td {
+    border-bottom: none;
+}
+
+.pastille {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: var(--graisse-medium);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--couleur-texte-secondaire);
+}
+
+.pastille--active {
+    background: rgba(240, 138, 36, 0.16);
+    color: var(--couleur-accent);
+}
+
+.etiquette-techno {
+    display: inline-block;
+    margin: 0 0.25rem 0.25rem 0;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.actions-ligne {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.lien-action {
+    font-size: 0.85rem;
+    color: var(--couleur-accent);
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.lien-action:hover {
+    text-decoration: underline;
+}
+
+.lien-danger {
+    font-size: 0.85rem;
+    color: var(--couleur-danger-clair);
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.lien-danger:hover {
+    text-decoration: underline;
+}
+
+/* -------------------------------------------------------------------------
+   6. Listes de messages
+   ------------------------------------------------------------------------- */
+.liste-messages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.liste-messages__ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    padding: 0.75rem 0.2rem;
+    border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.liste-messages__ligne:last-child {
+    border-bottom: none;
+}
+
+.liste-messages__ligne.est-non-lu .liste-messages__objet {
+    color: var(--couleur-accent);
+    font-weight: var(--graisse-demi);
+}
+
+.liste-messages__ligne a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.liste-messages__objet {
+    font-size: 0.92rem;
+}
+
+.liste-messages__meta {
+    font-size: 0.78rem;
+    color: var(--couleur-texte-secondaire);
+}
+
+/* -------------------------------------------------------------------------
+   7. Détail d'un message
+   ------------------------------------------------------------------------- */
+.details-message {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 0.6rem var(--espace-s);
+    margin: 0 0 var(--espace-m);
+    font-size: 0.88rem;
+}
+
+.details-message dt {
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.8rem;
+}
+
+.details-message dd {
+    margin: 0;
+}
+
+.details-message__contenu {
+    padding: var(--espace-s);
+    border-radius: var(--rayon-petit);
+    background: var(--couleur-fond);
+    border: 1px solid var(--couleur-bordure);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+/* -------------------------------------------------------------------------
+   8. Formulaires du back-office
+   ------------------------------------------------------------------------- */
+.formulaire-admin__grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-s) var(--espace-m);
+}
+
+.formulaire-admin .champ--large {
+    grid-column: 1 / -1;
+}
+
+.formulaire-admin .champ__etiquette {
+    color: var(--couleur-texte);
+}
+
+.formulaire-admin .champ__saisie,
+.formulaire-admin .champ__zone {
+    background: var(--couleur-fond);
+    color: var(--couleur-texte);
+    border-color: var(--couleur-bordure);
+}
+
+.formulaire-admin .champ__aide {
+    color: var(--couleur-texte-secondaire);
+}
+
+.formulaire-admin fieldset {
+    border: none;
+    padding: 0;
+    margin: 0 0 var(--espace-s);
+}
+
+.formulaire-admin__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--espace-s);
+    margin-top: var(--espace-m);
+}
+
+.ligne-technologie {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.bouton-secondaire {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.3rem;
+    border-radius: var(--rayon-bouton);
+    border: 1px solid var(--couleur-bordure-forte);
+    background: transparent;
+    color: var(--couleur-texte);
+    font-size: 0.88rem;
+    font-weight: var(--graisse-medium);
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.bouton-secondaire:hover {
+    border-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+}
+
+.bouton-danger {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.7rem 1.3rem;
+    border: none;
+    border-radius: var(--rayon-bouton);
+    background: var(--couleur-danger);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: var(--graisse-demi);
+    transition: background-color var(--transition);
+}
+
+.bouton-danger:hover {
+    background: var(--couleur-danger-clair);
+}
+
+/* -------------------------------------------------------------------------
+   8 bis. Logos des compétences
+   ------------------------------------------------------------------------- */
+.grille-logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: var(--espace-s);
+}
+
+.carte-logo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: var(--espace-s);
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-petit);
+    background: var(--couleur-fond);
+}
+
+.carte-logo__apercu {
+    display: grid;
+    place-items: center;
+    height: 96px;
+    border-radius: 10px;
+    background: var(--couleur-carte);
+}
+
+.carte-logo__apercu img {
+    max-width: 80px;
+    max-height: 80px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.carte-logo__vide {
+    font-size: 0.72rem;
+    color: #6b6b6b;
+}
+
+.carte-logo__nom {
+    font-size: 0.95rem;
+}
+
+.carte-logo__meta {
+    font-size: 0.76rem;
+    color: var(--couleur-texte-secondaire);
+}
+
+.logo-actuel {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-s);
+    margin-bottom: var(--espace-s);
+    padding: var(--espace-s);
+    border-radius: var(--rayon-petit);
+    background: var(--couleur-carte);
+    font-size: 0.82rem;
+    color: var(--couleur-texte-inverse);
+}
+
+.logo-actuel img {
+    max-width: 96px;
+    max-height: 96px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.champ__saisie--liste {
+    padding: 0.4rem;
+    min-height: 190px;
+}
+
+.champ__saisie--liste option {
+    padding: 0.3rem 0.4rem;
+}
+
+/* -------------------------------------------------------------------------
+   9. Pagination
+   ------------------------------------------------------------------------- */
+.pagination {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: var(--espace-s);
+}
+
+.pagination__lien {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--couleur-bordure);
+    font-size: 0.85rem;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.pagination__lien:hover,
+.pagination__lien.est-actif {
+    border-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+}
+
+/* -------------------------------------------------------------------------
+   10. Responsive du back-office
+   ------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+    .espace-prive {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: calc(76px + var(--espace-s));
+    }
+
+    .espace-prive__menu {
+        position: static;
+    }
+
+    .espace-prive__menu nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .espace-prive__pied {
+        display: flex;
+        gap: var(--espace-s);
+    }
+}
+
+@media (max-width: 720px) {
+    .formulaire-admin__grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ligne-technologie {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .details-message {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.15rem;
+    }
+
+    .details-message dd {
+        margin-bottom: 0.5rem;
+    }
+
+    /* Tableaux transformés en fiches empilées sur petit écran. */
+    .tableau thead {
+        display: none;
+    }
+
+    .tableau,
+    .tableau tbody,
+    .tableau tr,
+    .tableau td {
+        display: block;
+        width: 100%;
+    }
+
+    .tableau tr {
+        border: 1px solid var(--couleur-bordure);
+        border-radius: var(--rayon-petit);
+        margin-bottom: 0.6rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .tableau td {
+        border: none;
+        padding: 0.35rem 0;
+    }
+
+    .tableau td[data-etiquette]::before {
+        content: attr(data-etiquette);
+        display: block;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--couleur-texte-secondaire);
+    }
+
+    .liste-messages__ligne {
+        align-items: flex-start;
+    }
+}
+
+/* Pastilles de couleur de l'écran « Textes accueil » : chaque choix est un
+   rond cliquable, avec le nom de la teinte à côté. */
+.pastilles-couleurs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.35rem;
+}
+
+.pastilles-couleurs input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.pastilles-couleurs label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--couleur-texte-secondaire);
+    transition: border-color var(--transition), color var(--transition);
+}
+
+/* Le rond de couleur, dessiné en CSS selon la teinte du choix. */
+.pastilles-couleurs label::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--couleur-bordure);
+    background: var(--couleur-texte);
+}
+
+.pastilles-couleurs input[value="orange"] + label::before {
+    background: var(--couleur-accent);
+}
+
+.pastilles-couleurs input[value="creme"] + label::before {
+    background: #faf1e0;
+}
+
+.pastilles-couleurs input[value="gris"] + label::before {
+    background: #9aa0a6;
+}
+
+.pastilles-couleurs input[value="blanc"] + label::before {
+    background: #ffffff;
+}
+
+.pastilles-couleurs input:checked + label {
+    border-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+}
+
+.pastilles-couleurs input:focus-visible + label {
+    outline: 2px solid var(--couleur-accent);
+    outline-offset: 2px;
+}
+
+/* Ligne d'envoi direct des logos dans la fiche compétence. */
+.champ--envoi-logos {
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--couleur-bordure);
+    border-radius: 12px;
+    background: var(--couleur-fond-alt);
+}
+
+.champ--envoi-logos input[type="file"] {
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.9rem;
+}
+
+/* Onglets de catégories de l'écran Logos : toutes, réseaux sociaux, projets, compétences. */
+.filtres-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+}
+
+.filtres-categories__lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.9rem;
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+
+.filtres-categories__lien:hover,
+.filtres-categories__lien:focus-visible {
+    color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+}
+
+.filtres-categories__lien.est-actif {
+    color: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+    background: var(--couleur-survol);
+    font-weight: var(--graisse-medium);
+}
+
+.filtres-categories__nombre {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.4rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--couleur-fond-alt);
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.75rem;
+}
+
+.filtres-categories__aide {
+    margin: 0 0 1.5rem;
+    color: var(--couleur-texte-secondaire);
+    font-size: 0.9rem;
+}
+
+/* Repère affiché pour un fichier PDF dans la grille du back-office. */
+.carte-logo__fichier {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: var(--couleur-carte-fonce);
+    color: var(--couleur-texte-inverse);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
