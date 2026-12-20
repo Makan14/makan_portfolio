@@ -9,7 +9,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * Accès aux isotopes des filtres de projets.
+ * Accès aux isotopes partagés par les filtres des projets et certifications.
  *
  * @extends ServiceEntityRepository<Isotope>
  */
@@ -46,6 +46,29 @@ class IsotopeRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
 
         return $maximum === null ? 1 : (int) $maximum + 1;
+    }
+
+    /**
+     * Nombre de certifications associées à chaque catégorie partagée avec les projets.
+     *
+     * @return array<int, int> identifiant d’isotope => total
+     */
+    public function compterCertifications(): array
+    {
+        $resultats = $this->getEntityManager()->createQueryBuilder()
+            ->select('i.id AS isotope, COUNT(DISTINCT c.id) AS total')
+            ->from(Isotope::class, 'i')
+            ->leftJoin('i.certifications', 'c')
+            ->groupBy('i.id')
+            ->getQuery()
+            ->getArrayResult();
+
+        $compteurs = [];
+        foreach ($resultats as $ligne) {
+            $compteurs[(int) $ligne['isotope']] = (int) $ligne['total'];
+        }
+
+        return $compteurs;
     }
 
     public function slugDejaUtilise(string $slug, ?int $idIgnore = null): bool

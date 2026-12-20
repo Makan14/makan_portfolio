@@ -91,7 +91,7 @@
                 }
             });
 
-            var messageVide = document.getElementById(zone.id + '-vide');
+            var messageVide = document.getElementById(zone.id === 'filtres-projets' ? 'projets-vide' : zone.id + '-vide');
             if (messageVide) {
                 messageVide.hidden = visibles > 0;
             }
@@ -110,7 +110,35 @@
         });
     }
 
-    installerFiltres('filtres-projets', 'data-isotope');
+    installerFiltres('#filtres-projets', 'data-isotope');
+    installerFiltres('#filtres-diplomes', 'data-isotope-diplome');
+
+    /* La bibliothèque Logos montre les champs liés à la catégorie choisie. */
+    var selecteurCategorieLogo = document.querySelector('[data-categorie-logo]');
+    if (selecteurCategorieLogo) {
+        var champLienReseau = document.querySelector('[data-champ-reseau-logo]');
+        var champBlocsCompetences = document.querySelector('[data-champ-blocs-logo]');
+        var actualiserChampsCategorieLogo = function () {
+            if (champLienReseau) {
+                champLienReseau.hidden = selecteurCategorieLogo.value !== 'reseaux_sociaux';
+            }
+            if (champBlocsCompetences) {
+                champBlocsCompetences.hidden = selecteurCategorieLogo.value !== 'competences';
+            }
+        };
+        selecteurCategorieLogo.addEventListener('change', actualiserChampsCategorieLogo);
+        actualiserChampsCategorieLogo();
+    }
+
+    /* Masque automatiquement la notification verte de confirmation. */
+    document.querySelectorAll('[data-notification-temporaire]').forEach(function (notification) {
+        window.setTimeout(function () {
+            notification.style.transition = 'opacity 250ms ease, transform 250ms ease';
+            notification.style.opacity = '0';
+            notification.style.transform = 'translate(-50%, -8px)';
+            window.setTimeout(function () { notification.remove(); }, 280);
+        }, 4500);
+    });
 
     /* ---------------------------------------------------------------------
        Apparition progressive des sections au défilement.

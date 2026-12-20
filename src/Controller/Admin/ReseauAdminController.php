@@ -48,6 +48,7 @@ class ReseauAdminController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $reseau->setFichier($this->enregistrerIcone($reseau));
+            $reseau->setPosition($this->reseauRepository->prochainePosition());
             $reseau->setSlug($this->slugUnique($reseau->getNom()));
 
             $this->entityManager->persist($reseau);

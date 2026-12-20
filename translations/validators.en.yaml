@@ -1,5 +1,9 @@
 # Form validation messages (validators domain).
 validation:
+    le_titre_du_diplome_est_obligatoire: "The degree or certification name is required."
+    le_lien_du_diplome_doit_etre_valide: "Enter a complete web address."
+    image_diplome_formats: "Upload a PNG, JPG or WebP image."
+    image_diplome_taille: "The image must not exceed 6 MB."
     le_titre_du_bloc_est_obligatoire: "The block title is required."
     la_description_est_obligatoire: "The description is required."
     le_libelle_du_lien_est_obligatoire: "The link label is required."

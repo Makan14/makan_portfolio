@@ -28,7 +28,8 @@
             <div class="formulaire-admin__grille">
                 {% for champ in formulaire %}
                 {% if champ.vars.name != '_token' %}
-                    <div class="champ{{ champ.vars.name == 'fichierLogo' ? ' champ--large' : '' }}">
+                    <div class="champ{{ champ.vars.name == 'fichierLogo' ? ' champ--large' : '' }}{{ champ.vars.name == 'url' ? ' champ--large' : '' }}"
+                         {% if champ.vars.name == 'url' %}data-champ-reseau-logo{% elseif champ.vars.name == 'competences' %}data-champ-blocs-logo{% endif %}>
                         {{ form_label(champ, null, {label_attr: {class: 'champ__etiquette'}}) }}
                         {{ form_widget(champ, {attr: {class: 'champ__saisie'}}) }}
                         {{ form_help(champ) }}
@@ -40,7 +41,7 @@
 
             <div class="formulaire-admin__actions">
                 <a class="bouton-secondaire" href="{{ path('app_admin_logo_liste') }}">{{ 'admin.annuler'|trans }}</a>
-                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+                <button type="submit" class="bouton-principal">{{ mode == 'creation' ? 'admin.enregistrer'|trans : 'admin.modifier'|trans }}</button>
             </div>
         {{ form_end(formulaire) }}
     </div>

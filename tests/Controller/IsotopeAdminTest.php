@@ -13,7 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * Ajout, renommage et suppression d'une isotope de filtres depuis l'espace
+ * Ajout, renommage et suppression d'un isotope de filtres depuis l'espace
  * privé, et présence du nouveau filtre sur la page d'accueil.
  */
 class IsotopeAdminTest extends WebTestCase
@@ -46,16 +46,16 @@ class IsotopeAdminTest extends WebTestCase
      * Les tests tournent sur la même base : les isotopes créées par un test
      * interrompu ne doivent pas faire échouer le suivant.
      */
-    public function testUneIsotopeCreeeApparaitDansLesFiltresDuSite(): void
+    public function testUnIsotopeCreeApparaitDansLesFiltresDuSite(): void
     {
         $client = static::createClient();
         $this->nettoyer($client);
         $this->connecterAdmin($client);
 
         $client->request('GET', '/espace-prive/isotopes/nouvelle');
+        self::assertSelectorNotExists('input[name="isotope[position]"]');
         $client->submitForm('Ajouter', [
             'isotope[nom]' => 'Data visualisation',
-            'isotope[position]' => '9',
         ]);
 
         self::assertResponseRedirects('/espace-prive/projets');
@@ -66,6 +66,7 @@ class IsotopeAdminTest extends WebTestCase
 
         self::assertNotNull($isotope);
         self::assertSame('Data visualisation', $isotope->getNom());
+        self::assertGreaterThan(0, $isotope->getPosition(), 'La position du nouvel isotope doit être attribuée automatiquement.');
 
         // Le bouton de filtre et le compteur apparaissent sur l'accueil.
         $client->request('GET', '/');
@@ -75,7 +76,7 @@ class IsotopeAdminTest extends WebTestCase
         $this->supprimerIsotope($entityManager, $isotope->getSlug());
     }
 
-    public function testUnProjetPeutEtreFiltreParUneIsotopeAjoutee(): void
+    public function testUnProjetPeutEtreFiltreParUnIsotopeAjoute(): void
     {
         $client = static::createClient();
         $this->nettoyer($client);
@@ -90,7 +91,7 @@ class IsotopeAdminTest extends WebTestCase
         $projet = new Projet();
         $projet->setNom('Tableau de bord');
         $projet->setSlug('tableau-de-bord');
-        $projet->setDescription('Projet de test rattaché à une isotope ajoutée.');
+        $projet->setDescription('Projet de test rattaché à un isotope ajouté.');
         $projet->setPublie(true);
         $projet->ajouterIsotope($isotope);
         $entityManager->persist($projet);
@@ -99,15 +100,16 @@ class IsotopeAdminTest extends WebTestCase
         $client->request('GET', '/');
         self::assertSelectorExists('[data-isotope~="data-visualisation"]');
 
-        // Le filtre côté serveur ne montre que les projets de la isotope.
+        // Le filtre côté serveur ne montre que les projets de l'isotope.
         $client->request('GET', '/?isotope=data-visualisation');
         self::assertSelectorTextContains('.carte-projet__nom', 'Tableau de bord');
+        self::assertSelectorCount(1, '.carte-projet');
 
         // Nettoyage par identifiant : la requête HTTP a fermé le gestionnaire.
         $this->nettoyer($client);
     }
 
-    public function testSupprimerUneIsotopeNeSupprimePasLesProjets(): void
+    public function testSupprimerUnIsotopeNeSupprimePasLesProjets(): void
     {
         $client = static::createClient();
         $this->nettoyer($client);

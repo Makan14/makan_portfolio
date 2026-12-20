@@ -146,6 +146,7 @@ class Competence
     {
         if (!$this->logos->contains($logo)) {
             $this->logos->add($logo);
+            $logo->ajouterCompetence($this);
         }
 
         return $this;
@@ -154,6 +155,7 @@ class Competence
     public function retirerLogo(Logo $logo): static
     {
         $this->logos->removeElement($logo);
+        $logo->retirerCompetence($this);
 
         return $this;
     }

@@ -20,6 +20,13 @@ class ReseauSocialRepository extends ServiceEntityRepository
         parent::__construct($registry, ReseauSocial::class);
     }
 
+    public function prochainePosition(): int
+    {
+        $maximum = $this->createQueryBuilder('r')->select('MAX(r.position)')->getQuery()->getSingleScalarResult();
+
+        return $maximum === null ? 1 : (int) $maximum + 1;
+    }
+
     /** @return list<ReseauSocial> */
     public function trouverActifs(): array
     {

@@ -31,6 +31,9 @@ class CompetenceLogoDirectTest extends WebTestCase
         $entityManager->createQuery('DELETE FROM App\Entity\Competence c WHERE c.slug LIKE :slug')
             ->setParameter('slug', 'bloc-envoi-%')
             ->execute();
+        $entityManager->createQuery('DELETE FROM App\Entity\Competence c WHERE c.slug = :slug')
+            ->setParameter('slug', 'bloc-ordre-automatique')
+            ->execute();
         $entityManager->createQuery('DELETE FROM App\Entity\Logo l WHERE l.nom LIKE :nom')
             ->setParameter('nom', 'Logo envoyé%')
             ->execute();
@@ -79,7 +82,6 @@ class CompetenceLogoDirectTest extends WebTestCase
                 'competence' => [
                     'titre' => 'Bloc envoi direct',
                     'description' => 'Bloc utilisé pour vérifier l\'envoi direct des logos.',
-                    'position' => '1',
                     // Un logo existant reste coché : c'est le cas normal du
                     // formulaire, le champ multiple doit être renseigné.
                     'logos' => [$logoExistant->getId()],
@@ -112,6 +114,8 @@ class CompetenceLogoDirectTest extends WebTestCase
             fn (Logo $logo) => $logo->getId() !== $identifiantLogoExistant
         ));
         self::assertCount(2, $nouveaux);
+        $positions = array_map(static fn (Logo $logo): int => $logo->getPosition(), $nouveaux);
+        self::assertCount(count(array_unique($positions)), $positions, 'Chaque nouveau logo reçoit une position automatique distincte.');
 
         $fichiers = array_values(array_filter(array_map(
             fn (Logo $logo) => $logo->getFichier(),
@@ -143,6 +147,27 @@ class CompetenceLogoDirectTest extends WebTestCase
         foreach ($logos as $logo) {
             $entityManager->remove($logo);
         }
+        $entityManager->flush();
+    }
+
+    public function testLaPositionDuBlocEstAttribueeAutomatiquement(): void
+    {
+        $client = static::createClient();
+        $this->connecterAdmin($client);
+        $client->request('GET', '/espace-prive/competences/nouvelle');
+
+        self::assertSelectorNotExists('input[name="competence[position]"]');
+        $client->submitForm('Ajouter', [
+            'competence[titre]' => 'Bloc ordre automatique',
+            'competence[description]' => 'Bloc créé pour vérifier son ordre automatique.',
+        ]);
+
+        self::assertResponseRedirects('/espace-prive/competences');
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $bloc = $entityManager->getRepository(Competence::class)->findOneBy(['slug' => 'bloc-ordre-automatique']);
+        self::assertNotNull($bloc);
+        self::assertGreaterThan(0, $bloc->getPosition());
+        $entityManager->remove($bloc);
         $entityManager->flush();
     }
 

@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\MessageContact;
 use App\Form\MessageContactType;
+use App\Repository\CertificationRepository;
 use App\Repository\IsotopeRepository;
 use App\Repository\CompetenceRepository;
 use App\Repository\ParametreSiteRepository;
@@ -34,6 +35,7 @@ class AccueilController extends AbstractController
         EnvoiEmailContact $envoiEmailContact,
         ParametreSiteRepository $parametreSiteRepository,
         IsotopeRepository $isotopeRepository,
+        CertificationRepository $certificationRepository,
     ): Response {
         // Filtres par isotope : la valeur de l'URL est le slug de l'isotope.
         // Un isotope inconnu affiche tout, sans erreur.
@@ -58,7 +60,7 @@ class AccueilController extends AbstractController
             $message->setEmailEnvoye($envoye);
             $entityManager->flush();
 
-            $this->addFlash('succes', 'flash.votre_message_a_bien_ete_envoye_une_reponse_vous');
+            $this->addFlash('contact_succes', 'flash.message_a_bien_ete_envoye');
 
             return $this->redirectToRoute('app_accueil', ['_fragment' => 'contact'], Response::HTTP_SEE_OTHER);
         }
@@ -68,6 +70,9 @@ class AccueilController extends AbstractController
             'textes' => $parametreSiteRepository->obtenir(),
             'projets' => $projets,
             'competences' => $competenceRepository->trouverOrdonnees(),
+            'certifications' => $certificationRepository->trouverAffichees(),
+            'compteurs_certifications' => $certificationRepository->compterParIsotope(),
+            'total_certifications' => $certificationRepository->compterAffichees(),
             'isotopes' => $isotopeRepository->trouverOrdonnees(),
             'compteurs' => $isotopeRepository->compterProjetsPublies(),
             'total_projets' => $projetRepository->compterPublies(),

@@ -42,6 +42,7 @@ class ProjetAdminController extends AbstractController
         return $this->render('admin/projets/liste.html.twig', $resultat + [
             'isotopes' => $this->isotopeRepository->trouverOrdonnees(),
             'compteurs_projets' => $this->isotopeRepository->compterProjetsPublies(),
+            'compteurs_certifications' => $this->isotopeRepository->compterCertifications(),
         ]);
     }
 
@@ -56,6 +57,7 @@ class ProjetAdminController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $this->enregistrerImage($projet);
+            $projet->setPosition($this->projetRepository->prochainePosition());
             $projet->setSlug($this->slugUnique($projet->getNom()));
 
             $this->entityManager->persist($projet);
@@ -123,8 +125,15 @@ class ProjetAdminController extends AbstractController
     {
         $fichier = $projet->getFichierImage();
         if ($fichier === null) {
+            if ($projet->getLogo() !== null && $projet->getImage() !== null) {
+                $this->envoiImage->supprimer($projet->getImage(), (string) $this->getParameter('app.dossier_images_projets'));
+                $projet->setImage(null);
+            }
             return;
         }
+
+        // Un fichier envoyé directement remplace le logo choisi dans la bibliothèque.
+        $projet->setLogo(null);
 
         $sousDossier = (string) $this->getParameter('app.dossier_images_projets');
         $ancienne = $projet->getImage();

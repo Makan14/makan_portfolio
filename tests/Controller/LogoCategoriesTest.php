@@ -74,8 +74,8 @@ class LogoCategoriesTest extends WebTestCase
         $client->submitForm('Ajouter', [
             'logo[categorie]' => 'reseaux_sociaux',
             'logo[nom]' => 'Fichier test reseau',
+            'logo[url]' => 'https://facebook.com/exemple',
             'logo[fichierLogo]' => $this->fichier('Fichier test reseau.png', 'image/png', $this->png()),
-            'logo[position]' => '1',
         ]);
 
         self::assertResponseRedirects('/espace-prive/logos');
@@ -103,7 +103,6 @@ class LogoCategoriesTest extends WebTestCase
             'logo[categorie]' => 'reseaux_sociaux',
             'logo[nom]' => 'Fichier test pdf reseau',
             'logo[fichierLogo]' => $this->fichier('icone.pdf', 'application/pdf', "%PDF-1.4\n%%EOF\n"),
-            'logo[position]' => '1',
         ]);
 
         // Refusé : le formulaire reste affiché avec son message d'erreur.
@@ -115,7 +114,6 @@ class LogoCategoriesTest extends WebTestCase
             'logo[categorie]' => 'projets',
             'logo[nom]' => 'Fichier test pdf projet',
             'logo[fichierLogo]' => $this->fichier('apercu.pdf', 'application/pdf', "%PDF-1.4\n%%EOF\n"),
-            'logo[position]' => '1',
         ]);
 
         self::assertResponseRedirects('/espace-prive/logos');
@@ -156,10 +154,9 @@ class LogoCategoriesTest extends WebTestCase
         $entityManager->flush();
 
         $client->request('GET', '/espace-prive/logos/' . $logo->getSlug() . '/modifier');
-        $client->submitForm('Ajouter', [
+        $client->submitForm('Modifier', [
             'logo[categorie]' => 'projets',
             'logo[nom]' => 'Fichier test deplace',
-            'logo[position]' => '1',
         ]);
 
         self::assertResponseRedirects('/espace-prive/logos');
@@ -174,6 +171,47 @@ class LogoCategoriesTest extends WebTestCase
 
         @unlink($this->racine . 'icones-projets/' . $fichier);
         $this->supprimer($entityManager, $modifie->getId());
+    }
+
+    public function testUnLogoSocialAjouteDepuisLogosEstPublieDansEntete(): void
+    {
+        $client = static::createClient();
+        $this->connecterAdmin($client);
+        $client->request('GET', '/espace-prive/logos/nouveau');
+        self::assertSelectorNotExists('input[name="logo[position]"]');
+        $client->submitForm('Ajouter', [
+            'logo[categorie]' => 'reseaux_sociaux',
+            'logo[nom]' => 'Fichier test Facebook',
+            'logo[url]' => 'https://facebook.com/makan-test',
+            'logo[fichierLogo]' => $this->fichier('facebook-test.png', 'image/png', $this->png()),
+        ]);
+
+        self::assertResponseRedirects('/espace-prive/logos');
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $logo = $entityManager->getRepository(Logo::class)->findOneBy(['nom' => 'Fichier test Facebook']);
+        self::assertNotNull($logo);
+        self::assertNotNull($logo->getReseauSocial());
+        self::assertSame('https://facebook.com/makan-test', $logo->getReseauSocial()->getUrl());
+        self::assertGreaterThanOrEqual(1, $logo->getPosition());
+
+        $client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.entete__reseaux a[href="https://facebook.com/makan-test"] img');
+
+        $logoId = $logo->getId();
+        $entityManager->clear();
+        $logo = $entityManager->getRepository(Logo::class)->find($logoId);
+        $fichier = $logo?->getFichier();
+        if ($logo !== null) {
+            if ($logo->getReseauSocial() !== null) {
+                $entityManager->remove($logo->getReseauSocial());
+            }
+            $entityManager->remove($logo);
+            $entityManager->flush();
+        }
+        if ($fichier !== null) {
+            @unlink($this->racine . 'icones-reseaux/' . $fichier);
+        }
     }
 
     /** Supprime des fichiers de test par identifiant. */

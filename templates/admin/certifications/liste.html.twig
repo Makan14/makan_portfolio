@@ -1,0 +1,57 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ 'admin.diplomes_certifications'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ 'admin.diplomes_certifications'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.diplomes_texte'|trans }}</p>
+            <div class="actions-ligne entete-section__action">
+                <a class="bouton-principal" href="{{ path('app_admin_certification_nouveau') }}">{{ 'admin.nouveau_diplome'|trans }}</a>
+                <a class="bouton-secondaire" href="#gestion-isotopes">{{ 'admin.gerer_les_isotopes'|trans }}</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {% if certifications is empty %}
+            <p class="panneau__vide">{{ 'admin.aucun_diplome'|trans }}</p>
+        {% else %}
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'admin.image'|trans }}</th>
+                        <th scope="col">{{ 'admin.nom'|trans }}</th>
+                        <th scope="col">{{ 'admin.type_diplome'|trans }}</th>
+                        <th scope="col">{{ 'admin.annee'|trans }}</th>
+                        <th scope="col">{{ 'admin.isotopes'|trans }}</th>
+                        <th scope="col">{{ 'admin.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for certification in certifications %}
+                        <tr>
+                            <td data-etiquette="{{ 'admin.image'|trans }}"><img class="miniature-certification" src="{{ asset(certification.cheminImagePublic) }}" alt="" width="90" height="58"></td>
+                            <td data-etiquette="{{ 'admin.nom'|trans }}">{{ certification.titre }}</td>
+                            <td data-etiquette="{{ 'admin.type_diplome'|trans }}">{{ (certification.estCertification ? 'admin.certification' : 'admin.diplome')|trans }}</td>
+                            <td data-etiquette="{{ 'admin.annee'|trans }}">{{ certification.annee }}</td>
+                            <td data-etiquette="{{ 'admin.isotopes'|trans }}">{{ certification.nomsIsotopes ?: '—' }}</td>
+                            <td data-etiquette="{{ 'admin.actions'|trans }}">
+                                <div class="actions-ligne">
+                                    <a class="lien-action" href="{{ path('app_admin_certification_modifier', {slug: certification.slug}) }}">{{ 'admin.modifier'|trans }}</a>
+                                    <form method="post" action="{{ path('app_admin_certification_supprimer', {slug: certification.slug}) }}" onsubmit="return confirm('{{ 'admin.confirmer_suppression'|trans }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer_certification_' ~ certification.slug) }}">
+                                        <button type="submit" class="lien-danger">{{ 'admin.supprimer'|trans }}</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+
+    {% include 'admin/isotopes/_gestion.html.twig' with {retour_isotopes: 'certifications', isotopes: isotopes, compteurs_projets: compteurs_projets, compteurs_certifications: compteurs_certifications} only %}
+{% endblock %}

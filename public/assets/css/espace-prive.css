@@ -822,6 +822,51 @@
     letter-spacing: 0.03em;
 }
 
+/* Deux choix exclusifs, présentés côte à côte comme des cases à cocher. */
+.formulaire-admin .champ__type-options {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    align-items: center;
+    justify-content: start;
+    gap: 0.65rem 0.55rem;
+    width: fit-content;
+}
+
+.formulaire-admin .champ__type-options input[type="radio"] {
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 3px;
+    background: var(--couleur-fond);
+    cursor: pointer;
+}
+
+.formulaire-admin .champ__type-options input[type="radio"]:checked {
+    border-color: var(--couleur-accent, #f08a24);
+    background: var(--couleur-accent, #f08a24);
+}
+
+.formulaire-admin .champ__type-options input[type="radio"]:checked::after {
+    display: block;
+    color: #17120b;
+    content: "✓";
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1rem;
+    text-align: center;
+}
+
+.formulaire-admin .champ__type-options label {
+    margin-right: 1rem;
+    cursor: pointer;
+}
+
+.formulaire-admin .champ--type-document {
+    padding: 0.7rem 0;
+}
+
 /* Cases à cocher d'un choix multiple (catégories d'un projet) : chaque case
    occupe une ligne, la zone garde l'apparence des autres champs. */
 .champ__saisie:has(> input[type="checkbox"]) {

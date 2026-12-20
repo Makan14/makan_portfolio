@@ -36,7 +36,7 @@
 
             <div class="formulaire-admin__actions">
                 <a class="bouton-secondaire" href="{{ path('app_admin_reseau_liste') }}">{{ 'admin.annuler'|trans }}</a>
-                <button type="submit" class="bouton-principal">{{ 'admin.enregistrer'|trans }}</button>
+                <button type="submit" class="bouton-principal">{{ mode == 'creation' ? 'admin.enregistrer'|trans : 'admin.modifier'|trans }}</button>
             </div>
         {{ form_end(formulaire) }}
     </div>

@@ -19,7 +19,7 @@
         <link rel="preload" href="{{ asset('assets/fonte/poppins-600.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="{{ asset('assets/css/fonte.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-        <link rel="stylesheet" href="{{ asset('assets/css/espace-prive.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/espace-prive.css') }}?v=20261210-2">
 
         {% block stylesheets %}{% endblock %}
 
@@ -54,7 +54,7 @@
         <div class="conteneur">
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
-                    <div class="alete alete--{{ type == 'succes' ? 'succes' : 'erreur' }}" role="status">
+                    <div class="{{ type == 'contact_succes' ? 'notification-succes' : 'alete alete--' ~ (type == 'succes' ? 'succes' : 'erreur') }}" role="status"{% if type == 'contact_succes' %} data-notification-temporaire{% endif %}>
                         {{ message|trans }}
                     </div>
                 {% endfor %}
@@ -71,7 +71,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
         </a>
 
-        <script src="{{ asset('assets/js/app.js') }}" defer></script>
+        <script src="{{ asset('assets/js/app.js') }}?v=20261103-1" defer></script>
         {% block javascripts %}{% endblock %}
     </body>
 </html>

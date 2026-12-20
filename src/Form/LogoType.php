@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Logo;
+use App\Entity\Competence;
+use App\Repository\CompetenceRepository;
 use App\Enum\CategorieLogo;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
@@ -27,6 +30,10 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 class LogoType extends AbstractType
 {
+    public function __construct(private readonly CompetenceRepository $competenceRepository)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -39,11 +46,31 @@ class LogoType extends AbstractType
                 ),
                 'help' => 'champ.categorie_fichier_aide',
                 'placeholder' => false,
+                'attr' => ['data-categorie-logo' => ''],
             ])
             ->add('nom', TextType::class, [
                 'label' => 'champ.nom_affiche',
                 'attr' => ['placeholder' => 'champ.symfony', 'maxlength' => 60],
                 'help' => 'champ.texte_affiche_a_droite_du_logo',
+            ])
+            ->add('url', UrlType::class, [
+                'label' => 'champ.lien_reseau_social',
+                'required' => false,
+                'attr' => ['placeholder' => 'champ.https_exemple_fr', 'data-lien-reseau' => ''],
+                'help' => 'champ.lien_reseau_social_aide',
+            ])
+            ->add('competences', EntityType::class, [
+                'class' => Competence::class,
+                'label' => 'champ.blocs_competences_logo',
+                'choice_label' => 'titre',
+                'multiple' => true,
+                'expanded' => true,
+                'mapped' => false,
+                'required' => false,
+                'data' => $options['competences_selectionnees'],
+                'query_builder' => static fn (CompetenceRepository $depot) => $depot->createQueryBuilder('c')
+                    ->orderBy('c.position', 'ASC')->addOrderBy('c.titre', 'ASC'),
+                'help' => 'champ.blocs_competences_logo_aide',
             ])
             ->add('fichierLogo', FileType::class, [
                 'label' => 'champ.fichier_du_logo',
@@ -53,13 +80,6 @@ class LogoType extends AbstractType
                 // choisie qui décide, à la validation, de ceux qui passent.
                 'attr' => ['accept' => 'image/png,image/jpeg,image/webp,image/svg+xml,application/pdf'],
                 'help' => 'champ.formats_par_categorie',
-            ])
-            ->add('position', IntegerType::class, [
-                'label' => 'champ.ordre_d_affichage_2_2',
-                'required' => false,
-                'empty_data' => '0',
-                'attr' => ['min' => 0, 'max' => 999],
-                'help' => 'champ.nombres_les_plus_petits_apparaissent_en',
             ]);
 
         // Les contraintes sont posées avant la validation du fichier : le
@@ -94,6 +114,7 @@ class LogoType extends AbstractType
             'attr' => ['novalidate' => 'novalidate'],
             // « creation » rend le fichier obligatoire, « modification » le rend optionnel.
             'mode' => 'creation',
+            'competences_selectionnees' => [],
         ]);
 
         $resolver->setAllowedValues('mode', ['creation', 'modification']);

@@ -7,7 +7,6 @@ namespace App\Form;
 use App\Entity\LienNavigation;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -28,12 +27,6 @@ class LienNavigationType extends AbstractType
                 'label' => 'champ.destination',
                 'attr' => ['placeholder' => 'champ.projets_ou_https_exemple_fr', 'maxlength' => 255],
                 'help' => 'champ.ancre_de_la_page_d_accueil_projets',
-            ])
-            ->add('position', IntegerType::class, [
-                'label' => 'champ.ordre_d_affichage_2',
-                'required' => false,
-                'empty_data' => '0',
-                'attr' => ['min' => 0, 'max' => 999],
             ])
             ->add('actif', CheckboxType::class, [
                 'label' => 'champ.afficher_ce_lien_dans_la_navigation',

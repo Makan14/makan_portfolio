@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Logo;
+use App\Entity\Competence;
 use App\Enum\CategorieLogo;
 use App\Form\LogoType;
 use App\Repository\LogoRepository;
+use App\Repository\ReseauSocialRepository;
+use App\Entity\ReseauSocial;
 use App\Service\EnvoiImage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -30,6 +33,7 @@ class LogoAdminController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly LogoRepository $logoRepository,
+        private readonly ReseauSocialRepository $reseauRepository,
         private readonly EnvoiImage $envoiImage,
     ) {
     }
@@ -64,10 +68,23 @@ class LogoAdminController extends AbstractController
         $formulaire->handleRequest($request);
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            if ($logo->getCategorie() === CategorieLogo::RESEAUX_SOCIAUX && trim((string) $logo->getUrl()) === '') {
+                $formulaire->get('url')->addError(new \Symfony\Component\Form\FormError($this->trans('logo_validation.lien_reseau_obligatoire')));
+
+                return $this->render('admin/logos/formulaire.html.twig', [
+                    'formulaire' => $formulaire,
+                    'logo' => $logo,
+                    'mode' => 'creation',
+                ], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+            }
+
             $logo->setFichier($this->enregistrerFichier($logo));
+            $logo->setPosition($this->logoRepository->prochainePosition($logo->getCategorie()));
             $logo->setSlug($this->slugUnique($logo->getNom()));
 
             $this->entityManager->persist($logo);
+            $this->synchroniserCompetences($formulaire, $logo);
+            $this->synchroniserReseauSocial($logo);
             $this->entityManager->flush();
 
             $this->addFlash('succes', 'flash.le_logo_a_ete_ajoute');
@@ -85,10 +102,24 @@ class LogoAdminController extends AbstractController
     #[Route('/{slug}/modifier', name: 'modifier', methods: ['GET', 'POST'], requirements: ['slug' => '[a-z0-9-]+'])]
     public function modifier(Request $request, #[MapEntity(mapping: ['slug' => 'slug'])] Logo $logo): Response
     {
-        $formulaire = $this->createForm(LogoType::class, $logo, ['mode' => 'modification']);
+        $ancienneCategorie = $logo->getCategorie();
+        $formulaire = $this->createForm(LogoType::class, $logo, [
+            'mode' => 'modification',
+            'competences_selectionnees' => $logo->getCompetences()->toArray(),
+        ]);
         $formulaire->handleRequest($request);
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            if ($logo->getCategorie() === CategorieLogo::RESEAUX_SOCIAUX && !$this->urlValide($logo->getUrl())) {
+                $formulaire->get('url')->addError(new \Symfony\Component\Form\FormError($this->trans('logo_validation.lien_reseau_invalide')));
+
+                return $this->render('admin/logos/formulaire.html.twig', [
+                    'formulaire' => $formulaire,
+                    'logo' => $logo,
+                    'mode' => 'modification',
+                ], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+            }
+
             // L'ancien fichier peut être dans un autre dossier si la
             // catégorie a changé : on le supprime à son emplacement d'origine.
             $ancienDossier = (string) $request->request->get('ancien_dossier', $logo->getCategorie()->dossier());
@@ -105,7 +136,12 @@ class LogoAdminController extends AbstractController
             }
 
             $logo->setFichierLogo(null);
+            if ($ancienneCategorie !== $logo->getCategorie()) {
+                $logo->setPosition($this->logoRepository->prochainePosition($logo->getCategorie()));
+            }
             $logo->setSlug($this->slugUnique($logo->getNom(), $logo->getId()));
+            $this->synchroniserCompetences($formulaire, $logo);
+            $this->synchroniserReseauSocial($logo);
 
             $this->entityManager->flush();
 
@@ -134,6 +170,10 @@ class LogoAdminController extends AbstractController
         // Le logo est d'abord retiré des blocs de compétences qui l'utilisent.
         foreach ($logo->getCompetences() as $competence) {
             $competence->retirerLogo($logo);
+        }
+
+        if ($logo->getReseauSocial() !== null) {
+            $this->entityManager->remove($logo->getReseauSocial());
         }
 
         $this->envoiImage->supprimer($logo->getFichier(), $logo->getCategorie()->dossier());
@@ -188,6 +228,65 @@ class LogoAdminController extends AbstractController
         }
 
         rename($source, $cible);
+    }
+
+    private function urlValide(?string $url): bool
+    {
+        return $url !== null && filter_var(trim($url), FILTER_VALIDATE_URL) !== false
+            && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+    }
+
+    private function synchroniserCompetences(\Symfony\Component\Form\FormInterface $formulaire, Logo $logo): void
+    {
+        $selection = array_values(array_filter((array) $formulaire->get('competences')->getData(), static fn ($element): bool => $element instanceof Competence));
+        foreach ($logo->getCompetences()->toArray() as $competence) {
+            if (!in_array($competence, $selection, true)) {
+                $competence->retirerLogo($logo);
+            }
+        }
+        foreach ($selection as $competence) {
+            $competence->ajouterLogo($logo);
+        }
+    }
+
+    /** Une icône chargée dans Logos est aussi publiée dans la navigation sociale. */
+    private function synchroniserReseauSocial(Logo $logo): void
+    {
+        $reseau = $logo->getReseauSocial();
+        if ($logo->getCategorie() !== CategorieLogo::RESEAUX_SOCIAUX) {
+            if ($reseau !== null) {
+                $reseau->setLogo(null);
+                $logo->setReseauSocial(null);
+                $this->entityManager->remove($reseau);
+            }
+            return;
+        }
+
+        if ($reseau === null) {
+            $reseau = new ReseauSocial();
+            $reseau->setPosition($this->reseauRepository->prochainePosition());
+            $reseau->setActif(true);
+            $this->entityManager->persist($reseau);
+        }
+
+        $reseau->setNom($logo->getNom());
+        $reseau->setUrl($logo->getUrl());
+        $reseau->setLogo($logo);
+        $reseau->setSlug($this->slugUniqueReseau($logo->getNom(), $reseau->getId()));
+    }
+
+    private function slugUniqueReseau(string $nom, ?int $idIgnore = null): string
+    {
+        $base = ReseauSocial::genererSlug($nom);
+        $slug = $base;
+        $suffixe = 2;
+        while (true) {
+            $existant = $this->reseauRepository->findOneBy(['slug' => $slug]);
+            if ($existant === null || ($idIgnore !== null && $existant->getId() === $idIgnore)) {
+                return $slug;
+            }
+            $slug = $base . '-' . $suffixe++;
+        }
     }
 
     /**

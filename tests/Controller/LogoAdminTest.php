@@ -72,7 +72,6 @@ class LogoAdminTest extends WebTestCase
             'logo[categorie]' => 'competences',
             'logo[nom]' => 'Logo de test',
             'logo[fichierLogo]' => $this->fichierTest('logo-test.png'),
-            'logo[position]' => '5',
         ]);
 
         self::assertResponseRedirects('/espace-prive/logos');
@@ -100,9 +99,8 @@ class LogoAdminTest extends WebTestCase
         $logo = $this->creerLogo($entityManager, 'Logo à modifier', 'fichier-existant.png');
 
         $client->request('GET', '/espace-prive/logos/' . $logo->getSlug() . '/modifier');
-        $client->submitForm('Ajouter', [
+        $client->submitForm('Modifier', [
             'logo[nom]' => 'Logo renommé',
-            'logo[position]' => '2',
         ]);
 
         self::assertResponseRedirects('/espace-prive/logos');

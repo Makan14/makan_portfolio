@@ -43,6 +43,7 @@ class NavigationAdminController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $lien->setSlug($this->slugUnique($lien->getLibelle()));
+            $lien->setPosition($this->lienRepository->prochainePosition());
 
             $this->entityManager->persist($lien);
             $this->entityManager->flush();

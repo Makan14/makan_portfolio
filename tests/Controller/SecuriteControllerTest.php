@@ -112,7 +112,11 @@ class SecuriteControllerTest extends WebTestCase
 
         self::assertResponseRedirects('/espace-prive');
         $client->followRedirect();
-        self::assertSelectorTextContains('.entete__lien-prive', 'Espace privé');
+        self::assertSelectorNotExists('.entete__lien-prive');
+
+        // L'accès reste possible par l'adresse directe, sans bouton public.
+        $client->request('GET', '/connexion');
+        self::assertResponseRedirects('/espace-prive');
 
         $client->request('GET', '/deconnexion');
         $client->followRedirect();

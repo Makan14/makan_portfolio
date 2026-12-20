@@ -18,9 +18,9 @@
                 {% endif %}
             </header>
 
-            {% if projet.image %}
+            {% if projet.cheminImagePublic %}
                 <div class="fiche__image">
-                    <img src="{{ asset('uploads/projets/' ~ projet.image) }}"
+                    <img src="{{ asset(projet.cheminImagePublic) }}"
                          alt="{{ 'projets.image_de'|trans({'%nom%': projet.nom}) }}"
                          width="1180" height="620">
                 </div>

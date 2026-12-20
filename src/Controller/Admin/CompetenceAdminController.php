@@ -49,6 +49,7 @@ class CompetenceAdminController extends AbstractController
         $formulaire->handleRequest($request);
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            $competence->setPosition($this->competenceRepository->prochainePosition());
             $competence->setSlug($this->slugUnique($competence->getTitre()));
 
             $this->entityManager->persist($competence);
@@ -123,6 +124,7 @@ class CompetenceAdminController extends AbstractController
             return;
         }
 
+        $positionSuivante = $this->logoRepository->prochainePosition(\App\Enum\CategorieLogo::COMPETENCES);
         foreach ((array) $fichiers as $fichier) {
             if ($fichier === null) {
                 continue;
@@ -137,7 +139,7 @@ class CompetenceAdminController extends AbstractController
             // « compétences » de l'écran Logos.
             $logo->setCategorie(\App\Enum\CategorieLogo::COMPETENCES);
             $logo->setFichier($this->envoiImage->enregistrer($fichier, $logo->getCategorie()->dossier()));
-            $logo->setPosition($this->logoRepository->prochainePosition());
+            $logo->setPosition($positionSuivante++);
 
             $this->entityManager->persist($logo);
             $competence->ajouterLogo($logo);

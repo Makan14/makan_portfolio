@@ -63,9 +63,14 @@ class Projet
     #[Assert\Length(max: 255)]
     private ?string $lien = null;
 
-    /** Nom du fichier image stocké dans public/uploads/projets. */
+    /** Nom du fichier image historique stocké dans public/uploads/projets. */
     #[ORM\Column(name: 'image', length: 255, nullable: true)]
     private ?string $image = null;
+
+    /** Image de projet réutilisée depuis la bibliothèque Logos. */
+    #[ORM\ManyToOne(targetEntity: Logo::class, inversedBy: 'projets')]
+    #[ORM\JoinColumn(name: 'logo_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Logo $logo = null;
 
     /**
      * Fichier envoyé depuis le formulaire : non mappé en base.
@@ -216,6 +221,32 @@ class Projet
         $this->image = $image;
 
         return $this;
+    }
+
+    public function getLogo(): ?Logo
+    {
+        return $this->logo;
+    }
+
+    public function setLogo(?Logo $logo): static
+    {
+        if ($this->logo === $logo) {
+            return $this;
+        }
+        $this->logo?->retirerProjet($this);
+        $this->logo = $logo;
+        $this->logo?->ajouterProjet($this);
+
+        return $this;
+    }
+
+    public function getCheminImagePublic(): ?string
+    {
+        if ($this->logo !== null) {
+            return $this->logo->getCheminPublic();
+        }
+
+        return $this->image !== null && $this->image !== '' ? 'uploads/projets/' . $this->image : null;
     }
 
     public function getFichierImage(): ?File

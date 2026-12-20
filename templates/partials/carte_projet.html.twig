@@ -5,7 +5,7 @@
    mènent à la fiche interne du projet.
    Paramètres : projet (obligatoire).
    ========================================================================= #}
-{% set cheminImage = projet.image ? asset('uploads/projets/' ~ projet.image) : null %}
+{% set cheminImage = projet.cheminImagePublic ? asset(projet.cheminImagePublic) : null %}
 {% set adresse = projet.lien ?: path('app_projet_detail', {slug: projet.slug}) %}
 
 {% set slugsIsotopes = projet.isotopes|map(isotope => isotope.slug)|join(' ') %}

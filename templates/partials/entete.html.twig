@@ -41,10 +41,6 @@
                 <svg class="bouton-theme__lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
             </button>
 
-            {% if app.user %}
-                <a class="entete__lien-prive" href="{{ path('app_tableau_de_bord') }}">{{ 'entete.espace_prive'|trans }}</a>
-            {% endif %}
-
             <button type="button" class="bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="navigation-principale" aria-label="{{ 'entete.menu'|trans }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>

@@ -24,6 +24,9 @@
 !/public/uploads/icones-competences/
 !/public/uploads/icones-projets/
 !/public/uploads/icones-reseaux/
+!/public/uploads/diplomes/
+/public/uploads/diplomes/*
+!/public/uploads/diplomes/.gitignore
 /public/uploads/icones-competences/*
 !/public/uploads/icones-competences/gemini.png
 !/public/uploads/icones-competences/cloud-shell.png

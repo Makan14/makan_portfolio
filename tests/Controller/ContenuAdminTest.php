@@ -59,7 +59,7 @@ class ContenuAdminTest extends WebTestCase
         $client->request('GET', '/espace-prive/textes-accueil');
         self::assertResponseIsSuccessful();
 
-        $client->submitForm('Ajouter', [
+        $client->submitForm('Modifier', [
             'parametre_site[nomAffiche]' => 'Nom modifié',
             'parametre_site[titrePrincipal]' => 'Titre modifié',
             'parametre_site[couleurTitre]' => 'orange',
@@ -111,38 +111,59 @@ class ContenuAdminTest extends WebTestCase
         $this->connecterAdmin($client);
 
         $client->request('GET', '/espace-prive/reseaux/nouveau');
+        self::assertSelectorNotExists('input[name="reseau_social[position]"]');
         $client->submitForm('Ajouter', [
             'reseau_social[nom]' => 'Réseau test',
             'reseau_social[url]' => 'https://exemple.fr/profil',
             'reseau_social[fichierIcone]' => $this->fichierIcone(),
-            'reseau_social[position]' => '7',
             'reseau_social[actif]' => '1',
         ]);
 
         self::assertResponseRedirects('/espace-prive/reseaux');
-
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
-        $reseau = $entityManager->getRepository(ReseauSocial::class)->findOneBy(['nom' => 'Réseau test']);
+        $premier = $entityManager->getRepository(ReseauSocial::class)->findOneBy(['nom' => 'Réseau test']);
+        self::assertNotNull($premier);
+        self::assertGreaterThan(0, $premier->getPosition(), 'La position du premier réseau est attribuée automatiquement.');
+        $premierePosition = $premier->getPosition();
+        $premierSlug = $premier->getSlug();
+        $premierFichier = $premier->getFichier();
+        self::assertNotNull($premierFichier);
 
-        self::assertNotNull($reseau);
-        self::assertNotNull($reseau->getFichier());
-        self::assertFileExists($this->dossierReseaux . '/' . $reseau->getFichier());
-
-        // L'icône et son lien apparaissent en haut à gauche de toutes les pages.
-        $client->request('GET', '/');
-        self::assertSelectorExists('img[src="/uploads/reseaux/' . $reseau->getFichier() . '"]');
-        self::assertSelectorExists('.entete__reseaux a[href="https://exemple.fr/profil"]');
-
-        // Suppression depuis la liste, avec le jeton CSRF du formulaire.
-        $crawler = $client->request('GET', '/espace-prive/reseaux');
-        $formulaire = $crawler->filter('form[action="/espace-prive/reseaux/' . $reseau->getSlug() . '/supprimer"]')->form();
-        $client->submit($formulaire);
-
+        // Un second ajout reçoit bien la position suivante sans saisie manuelle.
+        $client->request('GET', '/espace-prive/reseaux/nouveau');
+        self::assertSelectorNotExists('input[name="reseau_social[position]"]');
+        $client->submitForm('Ajouter', [
+            'reseau_social[nom]' => 'Réseau test suivant',
+            'reseau_social[url]' => 'https://exemple.fr/profil-suivant',
+            'reseau_social[fichierIcone]' => $this->fichierIcone(),
+        ]);
         self::assertResponseRedirects('/espace-prive/reseaux');
+        $suivant = $entityManager->getRepository(ReseauSocial::class)->findOneBy(['nom' => 'Réseau test suivant']);
+        self::assertNotNull($suivant);
+        self::assertGreaterThan($premierePosition, $suivant->getPosition());
+        $suivantSlug = $suivant->getSlug();
+        $suivantFichier = $suivant->getFichier();
+        self::assertNotNull($suivantFichier);
+
+        // Les icônes et leurs liens apparaissent dans l'en-tête du site.
+        $client->request('GET', '/');
+        self::assertSelectorExists('img[src="/uploads/reseaux/' . $premierFichier . '"]');
+        self::assertSelectorExists('.entete__reseaux a[href="https://exemple.fr/profil"]');
+        self::assertSelectorExists('.entete__reseaux a[href="https://exemple.fr/profil-suivant"]');
+
+        // Suppression des deux icônes depuis leur liste, avec les jetons CSRF.
+        foreach ([$premierSlug, $suivantSlug] as $slug) {
+            $crawler = $client->request('GET', '/espace-prive/reseaux');
+            $formulaire = $crawler->filter('form[action="/espace-prive/reseaux/' . $slug . '/supprimer"]')->form();
+            $client->submit($formulaire);
+            self::assertResponseRedirects('/espace-prive/reseaux');
+        }
 
         $entityManager->clear();
         self::assertNull($entityManager->getRepository(ReseauSocial::class)->findOneBy(['nom' => 'Réseau test']));
-        self::assertFileDoesNotExist($this->dossierReseaux . '/' . $reseau->getFichier());
+        self::assertNull($entityManager->getRepository(ReseauSocial::class)->findOneBy(['nom' => 'Réseau test suivant']));
+        self::assertFileDoesNotExist($this->dossierReseaux . '/' . $premierFichier);
+        self::assertFileDoesNotExist($this->dossierReseaux . '/' . $suivantFichier);
     }
 
     public function testUnLienDeNavigationPeutEtreAjoutePuisModifie(): void
@@ -151,10 +172,10 @@ class ContenuAdminTest extends WebTestCase
         $this->connecterAdmin($client);
 
         $client->request('GET', '/espace-prive/navigation/nouveau');
+        self::assertSelectorNotExists('input[name="lien_navigation[position]"]');
         $client->submitForm('Ajouter', [
             'lien_navigation[libelle]' => 'Lien test',
             'lien_navigation[cible]' => '#projets',
-            'lien_navigation[position]' => '9',
             'lien_navigation[actif]' => '1',
         ]);
 
@@ -163,6 +184,7 @@ class ContenuAdminTest extends WebTestCase
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
         $lien = $entityManager->getRepository(LienNavigation::class)->findOneBy(['libelle' => 'Lien test']);
         self::assertNotNull($lien);
+        self::assertGreaterThan(0, $lien->getPosition(), 'La position du nouveau lien doit être attribuée automatiquement.');
 
         // Une ancre reste sur le site : elle est préfixée par l'adresse d'accueil.
         $client->request('GET', '/');
@@ -170,10 +192,9 @@ class ContenuAdminTest extends WebTestCase
 
         // Modification du texte vers une adresse externe.
         $client->request('GET', '/espace-prive/navigation/' . $lien->getSlug() . '/modifier');
-        $client->submitForm('Ajouter', [
+        $client->submitForm('Modifier', [
             'lien_navigation[libelle]' => 'Lien test renommé',
             'lien_navigation[cible]' => 'https://symfony.com',
-            'lien_navigation[position]' => '9',
         ]);
 
         self::assertResponseRedirects('/espace-prive/navigation');
@@ -193,7 +214,6 @@ class ContenuAdminTest extends WebTestCase
         $client->submitForm('Ajouter', [
             'lien_navigation[libelle]' => 'Lien test invalide',
             'lien_navigation[cible]' => 'javascript:alert(1)',
-            'lien_navigation[position]' => '1',
         ]);
 
         // Le formulaire est réaffiché avec son message d'erreur.
@@ -214,7 +234,6 @@ class ContenuAdminTest extends WebTestCase
             'reseau_social[nom]' => 'Réseau test invalide',
             'reseau_social[url]' => 'pas-une-adresse',
             'reseau_social[fichierIcone]' => $this->fichierIcone(),
-            'reseau_social[position]' => '1',
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -252,6 +271,16 @@ class ContenuAdminTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('header .entete-section__action');
         self::assertSelectorExists('.grille-logos--reseaux .carte-logo__meta .lien-action[href="https://www.linkedin.com/in/makan-macalou-developpeur-web/"]');
+    }
+
+    public function testLeBoutonEspacePriveNestPasAfficheMemeApresConnexion(): void
+    {
+        $client = static::createClient();
+        $this->connecterAdmin($client);
+        $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.entete__lien-prive');
     }
 
     /**

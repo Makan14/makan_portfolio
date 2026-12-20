@@ -10,7 +10,6 @@ use App\Repository\LogoRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -54,12 +53,6 @@ class CompetenceType extends AbstractType
                 'multiple' => true,
                 'attr' => ['accept' => '.png,.jpg,.jpeg,.webp,.svg,.pdf,image/*,application/pdf'],
                 'help' => 'champ.selectionnez_un_ou_plusieurs_fichiers_png_jpg_webp_svg_ou_pdf_8_mo_maximum_par_fichier',
-            ])
-            ->add('position', IntegerType::class, [
-                'label' => 'champ.ordre_d_affichage',
-                'required' => false,
-                'empty_data' => '0',
-                'attr' => ['min' => 0, 'max' => 999],
             ]);
 
     }

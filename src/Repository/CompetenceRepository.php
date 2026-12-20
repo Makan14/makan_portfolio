@@ -20,6 +20,17 @@ class CompetenceRepository extends ServiceEntityRepository
         parent::__construct($registry, Competence::class);
     }
 
+    /** Donne au prochain bloc la position juste après les blocs existants. */
+    public function prochainePosition(): int
+    {
+        $maximum = $this->createQueryBuilder('c')
+            ->select('MAX(c.position)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $maximum === null ? 1 : (int) $maximum + 1;
+    }
+
     /** @return list<Competence> */
     public function trouverOrdonnees(): array
     {

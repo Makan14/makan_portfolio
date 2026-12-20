@@ -102,6 +102,49 @@
     </section>
 
     {# ---------------------------------------------------------------------
+       Diplômes et certifications : cartes filtrables par isotope.
+       --------------------------------------------------------------------- #}
+    <section class="section" id="diplomes-certificats">
+        <div class="conteneur">
+            <h2 class="section__titre apparition">{{ 'diplomes.titre'|trans }}</h2>
+            <div class="filtres" id="filtres-diplomes" role="group" aria-label="{{ 'diplomes.filtres'|trans }}">
+                <button type="button" class="filtres__bouton est-actif" data-filtre="tous" aria-pressed="true">
+                    {{ 'projets.tous'|trans }} <span class="filtres__compteur">{{ total_certifications }}</span>
+                </button>
+                {% for isotope in isotopes %}
+                    {% set totalCategorie = compteurs_certifications[isotope.id] ?? 0 %}
+                    {% if totalCategorie > 0 %}
+                        <button type="button" class="filtres__bouton" data-filtre="{{ isotope.slug }}" aria-pressed="false">
+                            {{ isotope.nom }} <span class="filtres__compteur">{{ totalCategorie }}</span>
+                        </button>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="certifications">
+                {% for certification in certifications %}
+                    {% set isotopesDiplome = [] %}
+                    {% for isotope in certification.isotopes %}
+                        {% set isotopesDiplome = isotopesDiplome|merge([isotope.slug]) %}
+                    {% endfor %}
+                    <article class="carte-certification apparition" data-section-filtrable="filtres-diplomes" data-isotope-diplome="{{ isotopesDiplome|join(' ') }}">
+                        <a class="carte-certification__image" href="{{ asset(certification.cheminImagePublic) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'diplomes.ouvrir_image'|trans }} : {{ certification.titre }}">
+                            <img src="{{ asset(certification.cheminImagePublic) }}" alt="{{ certification.titre }}" loading="lazy">
+                        </a>
+                        <div class="carte-certification__corps">
+                            <span class="carte-certification__annee">{{ certification.annee }}</span>
+                            <h3 class="carte-certification__titre">{{ certification.titre }}</h3>
+                            <p class="carte-certification__texte">{{ certification.description }}</p>
+                            <a class="bouton-projet" href="{{ certification.lien ? certification.lien : asset(certification.cheminImagePublic) }}" target="_blank" rel="noopener noreferrer">{{ (certification.estCertification ? 'diplomes.voir_la_certification' : 'diplomes.voir_le_diplome')|trans }} <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            <p class="projets__vide" id="filtres-diplomes-vide"{% if certifications is not empty %} hidden{% endif %}>{{ 'diplomes.aucun'|trans }}</p>
+        </div>
+    </section>
+
+    {# ---------------------------------------------------------------------
        Contact : formulaire crème sur fond noir.
        --------------------------------------------------------------------- #}
     <section class="section" id="contact">

@@ -1,4 +1,4 @@
-<section class="panneau panneau-isotopes" aria-labelledby="titre-isotopes">
+<section class="panneau panneau-isotopes" id="gestion-isotopes" aria-labelledby="titre-isotopes">
     <div class="panneau__entete">
         <div class="panneau-isotopes__intro">
             <h2 class="panneau__titre" id="titre-isotopes">{{ 'admin.isotopes'|trans }}</h2>
@@ -27,7 +27,10 @@
                         <td data-etiquette="{{ 'admin.adresse'|trans }}"><code>{{ isotope.slug }}</code></td>
                         <td data-etiquette="{{ 'admin.ordre'|trans }}">{{ isotope.position }}</td>
                         <td data-etiquette="{{ 'admin.utilisation'|trans }}">
-                            <span class="pastille">{{ compteurs_projets[isotope.id] ?? 0 }} {{ 'admin.projets_minuscule'|trans }}</span>
+                            <div class="actions-ligne">
+                                <span class="pastille">{{ compteurs_projets[isotope.id] ?? 0 }} {{ 'admin.projets_minuscule'|trans }}</span>
+                                <span class="pastille">{{ compteurs_certifications[isotope.id] ?? 0 }} {{ 'admin.certifications_minuscule'|trans }}</span>
+                            </div>
                         </td>
                         <td data-etiquette="{{ 'admin.actions'|trans }}">
                             <div class="actions-ligne">

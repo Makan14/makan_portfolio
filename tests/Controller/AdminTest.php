@@ -98,11 +98,11 @@ class AdminTest extends WebTestCase
         $this->connecterAdmin($client);
 
         $client->request('GET', '/espace-prive/projets/nouveau');
+        self::assertSelectorNotExists('input[name="projet[position]"]');
         $client->submitForm('Ajouter', [
             'projet[nom]' => 'Projet de test',
             'projet[description]' => 'Description du projet de test.',
             'projet[lien]' => 'https://exemple.fr/projet-de-test',
-            'projet[position]' => '5',
         ]);
 
         self::assertResponseRedirects('/espace-prive/projets');
@@ -111,6 +111,7 @@ class AdminTest extends WebTestCase
         $projet = $entityManager->getRepository(Projet::class)->findOneBy(['slug' => 'projet-de-test']);
         self::assertNotNull($projet);
         self::assertSame('Projet de test', $projet->getNom());
+        self::assertGreaterThan(0, $projet->getPosition(), 'La position du nouveau projet doit être attribuée automatiquement.');
 
         // Le jeton est lu dans le formulaire de suppression de ce projet.
         $crawler = $client->request('GET', '/espace-prive/projets');

@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Isotope;
+use App\Entity\Logo;
 use App\Entity\Projet;
+use App\Enum\CategorieLogo;
+use App\Repository\LogoRepository;
 use App\Repository\IsotopeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\DataTransformerInterface;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
@@ -63,19 +66,23 @@ class ProjetType extends AbstractType
                 'attr' => ['placeholder' => 'champ.https_exemple_fr'],
                 'help' => 'champ.adresse_ouverte_quand_un_visiteur_clique',
             ])
+            ->add('logo', EntityType::class, [
+                'class' => Logo::class,
+                'label' => 'champ.image_bibliotheque_projets',
+                'choice_label' => 'nom',
+                'required' => false,
+                'placeholder' => 'champ.aucune_image_bibliotheque',
+                'query_builder' => static fn (LogoRepository $depot) => $depot->createQueryBuilder('l')
+                    ->andWhere('l.categorie = :categorie')->setParameter('categorie', CategorieLogo::PROJETS)
+                    ->orderBy('l.position', 'ASC')->addOrderBy('l.nom', 'ASC'),
+                'help' => 'champ.image_bibliotheque_projets_aide',
+            ])
             ->add('fichierImage', FileType::class, [
                 'label' => 'champ.image_du_projet',
                 'required' => false,
                 'mapped' => true,
                 'attr' => ['accept' => 'image/jpeg,image/png,image/webp'],
                 'help' => 'champ.jpg_png_ou_webp_4_mo_maximum_laisser_vide',
-            ])
-            ->add('position', IntegerType::class, [
-                'label' => 'champ.ordre_d_affichage_2_2_2',
-                'required' => false,
-                'empty_data' => '0',
-                'attr' => ['min' => 0, 'max' => 999],
-                'help' => 'champ.nombres_les_plus_petits_apparaissent_en_2',
             ])
             ->add('publie', CheckboxType::class, [
                 'label' => 'champ.afficher_ce_projet_sur_le_site',

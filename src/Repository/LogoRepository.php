@@ -25,12 +25,13 @@ class LogoRepository extends ServiceEntityRepository
      * Position à donner au prochain logo créé depuis une fiche compétence :
      * il se place ainsi à la fin de la liste, sans écraser l'ordre existant.
      */
-    public function prochainePosition(): int
+    public function prochainePosition(?CategorieLogo $categorie = null): int
     {
-        $maximum = $this->createQueryBuilder('l')
-            ->select('MAX(l.position)')
-            ->getQuery()
-            ->getSingleScalarResult();
+        $requete = $this->createQueryBuilder('l')->select('MAX(l.position)');
+        if ($categorie !== null) {
+            $requete->andWhere('l.categorie = :categorie')->setParameter('categorie', $categorie);
+        }
+        $maximum = $requete->getQuery()->getSingleScalarResult();
 
         return $maximum === null ? 1 : (int) $maximum + 1;
     }

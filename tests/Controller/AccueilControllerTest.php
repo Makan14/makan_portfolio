@@ -88,7 +88,7 @@ class AccueilControllerTest extends WebTestCase
         self::assertResponseRedirects('/#contact');
 
         $client->followRedirect();
-        self::assertSelectorTextContains('.alete--succes', 'Votre message a bien été envoyé');
+        self::assertSelectorTextContains('.notification-succes', 'Le message a bien été envoyé.');
 
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
         $message = $entityManager->getRepository(\App\Entity\MessageContact::class)

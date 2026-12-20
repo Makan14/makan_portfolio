@@ -43,6 +43,11 @@ class ReseauSocial
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $fichier = null;
 
+    /** Logo partagé depuis la bibliothèque Logos, si cette icône en provient. */
+    #[ORM\OneToOne(targetEntity: Logo::class, inversedBy: 'reseauSocial')]
+    #[ORM\JoinColumn(name: 'logo_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Logo $logo = null;
+
     /** Fichier envoyé depuis le formulaire, non enregistré en base. */
     #[Assert\File(
         maxSize: '4M',
@@ -108,6 +113,23 @@ class ReseauSocial
         return $this;
     }
 
+    public function getLogo(): ?Logo
+    {
+        return $this->logo;
+    }
+
+    public function setLogo(?Logo $logo): static
+    {
+        if ($this->logo === $logo) {
+            return $this;
+        }
+        $this->logo?->setReseauSocial(null);
+        $this->logo = $logo;
+        $this->logo?->setReseauSocial($this);
+
+        return $this;
+    }
+
     public function getFichier(): ?string
     {
         return $this->fichier;
@@ -159,6 +181,10 @@ class ReseauSocial
     /** Chemin utilisable dans un template Twig. */
     public function getCheminPublic(): ?string
     {
+        if ($this->logo !== null) {
+            return $this->logo->getCheminPublic();
+        }
+
         return $this->fichier !== null && $this->fichier !== '' ? 'uploads/reseaux/' . $this->fichier : null;
     }
 }

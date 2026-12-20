@@ -20,6 +20,17 @@ class LienNavigationRepository extends ServiceEntityRepository
         parent::__construct($registry, LienNavigation::class);
     }
 
+    /** Donne au prochain lien la position juste après les liens existants. */
+    public function prochainePosition(): int
+    {
+        $maximum = $this->createQueryBuilder('l')
+            ->select('MAX(l.position)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $maximum === null ? 1 : (int) $maximum + 1;
+    }
+
     /** @return list<LienNavigation> */
     public function trouverActifs(): array
     {

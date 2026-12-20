@@ -1,0 +1,37 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ mode == 'creation' ? 'admin.nouveau_diplome'|trans : 'admin.modifier_diplome'|trans }}{% endblock %}
+
+{% block contenu_admin %}
+    <header class="entete-section">
+        <div>
+            <h1 class="entete-section__titre">{{ mode == 'creation' ? 'admin.nouveau_diplome'|trans : 'admin.modifier_diplome'|trans }}</h1>
+            <p class="entete-section__texte">{{ 'admin.diplome_formulaire_texte'|trans }}</p>
+        </div>
+    </header>
+
+    <div class="panneau">
+        {{ form_start(formulaire, {attr: {class: 'formulaire-admin', enctype: 'multipart/form-data'}}) }}
+            <div class="formulaire-admin__grille">
+                {% for champ in formulaire %}
+                    {% if champ.vars.name != '_token' %}
+                        <div class="champ{{ champ.vars.name in ['description', 'isotopes', 'fichierImage', 'estCertification'] ? ' champ--large' : '' }}{{ champ.vars.name == 'estCertification' ? ' champ--type-document' : '' }}">
+                            {% if champ.vars.name == 'estCertification' %}
+                                {{ form_widget(champ, {attr: {class: 'champ__type-options'}}) }}
+                            {% else %}
+                                {{ form_label(champ, null, {label_attr: {class: 'champ__etiquette'}}) }}
+                                {{ form_widget(champ, {attr: {class: champ.vars.name == 'description' ? 'champ__zone' : 'champ__saisie'}}) }}
+                            {% endif %}
+                            {{ form_help(champ) }}
+                            <div class="bloc-erreurs">{{ form_errors(champ) }}</div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="formulaire-admin__actions">
+                <a class="bouton-secondaire" href="{{ path('app_admin_certification_liste') }}">{{ 'admin.annuler'|trans }}</a>
+                <button type="submit" class="bouton-principal">{{ mode == 'creation' ? 'admin.enregistrer'|trans : 'admin.modifier'|trans }}</button>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

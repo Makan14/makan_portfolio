@@ -50,9 +50,26 @@ class Logo
     #[ORM\Column(length: 30, options: ['default' => 'competences'])]
     private CategorieLogo $categorie = CategorieLogo::COMPETENCES;
 
+    /** Adresse associée à une icône de réseau social. */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Url(message: 'validation.le_lien_doit_etre_une_adresse_complete_par_exemple_h', requireTld: true)]
+    private ?string $url = null;
+
     /** Nom du fichier image dans le dossier de la catégorie. */
     #[ORM\Column(name: 'fichier', length: 255, nullable: true)]
     private ?string $fichier = null;
+
+    public function getUrl(): ?string
+    {
+        return $this->url;
+    }
+
+    public function setUrl(?string $url): static
+    {
+        $this->url = $url;
+
+        return $this;
+    }
 
     /**
      * Fichier envoyé depuis le formulaire, non enregistré en base :
@@ -85,9 +102,17 @@ class Logo
     #[ORM\ManyToMany(targetEntity: Competence::class, mappedBy: 'logos')]
     private Collection $competences;
 
+    /** @var Collection<int, Projet> */
+    #[ORM\OneToMany(targetEntity: Projet::class, mappedBy: 'logo')]
+    private Collection $projets;
+
+    #[ORM\OneToOne(targetEntity: ReseauSocial::class, mappedBy: 'logo')]
+    private ?ReseauSocial $reseauSocial = null;
+
     public function __construct()
     {
         $this->competences = new ArrayCollection();
+        $this->projets = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -99,6 +124,46 @@ class Logo
     public function getCompetences(): Collection
     {
         return $this->competences;
+    }
+
+    /** @return Collection<int, Projet> */
+    public function getProjets(): Collection
+    {
+        return $this->projets;
+    }
+
+    public function ajouterCompetence(Competence $competence): void
+    {
+        if (!$this->competences->contains($competence)) {
+            $this->competences->add($competence);
+        }
+    }
+
+    public function retirerCompetence(Competence $competence): void
+    {
+        $this->competences->removeElement($competence);
+    }
+
+    public function ajouterProjet(Projet $projet): void
+    {
+        if (!$this->projets->contains($projet)) {
+            $this->projets->add($projet);
+        }
+    }
+
+    public function retirerProjet(Projet $projet): void
+    {
+        $this->projets->removeElement($projet);
+    }
+
+    public function setReseauSocial(?ReseauSocial $reseauSocial): void
+    {
+        $this->reseauSocial = $reseauSocial;
+    }
+
+    public function getReseauSocial(): ?ReseauSocial
+    {
+        return $this->reseauSocial;
     }
 
     public function getNom(): string

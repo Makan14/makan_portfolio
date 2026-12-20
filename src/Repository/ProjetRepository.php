@@ -87,6 +87,17 @@ class ProjetRepository extends ServiceEntityRepository
         ];
     }
 
+    /** Donne au prochain projet la position juste après les projets existants. */
+    public function prochainePosition(): int
+    {
+        $maximum = $this->createQueryBuilder('p')
+            ->select('MAX(p.position)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $maximum === null ? 1 : (int) $maximum + 1;
+    }
+
     public function slugDejaUtilise(string $slug, ?int $idIgnore = null): bool
     {
         $qb = $this->createQueryBuilder('p')

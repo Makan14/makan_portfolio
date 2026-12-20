@@ -22,6 +22,8 @@
                    href="{{ path('app_admin_projet_liste') }}">{{ 'admin.projets'|trans }}</a>
                 <a class="espace-prive__lien{{ (app.request.attributes.get('_route') starts with 'app_admin_competence_' or (app.request.attributes.get('_route') starts with 'app_admin_isotope_' and app.request.query.get('retour') != 'projets')) ? ' est-actif' : '' }}"
                    href="{{ path('app_admin_competence_liste') }}">{{ 'admin.competences'|trans }}</a>
+                <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_certification_' ? ' est-actif' : '' }}"
+                   href="{{ path('app_admin_certification_liste') }}">{{ 'admin.diplomes_certifications'|trans }}</a>
                 <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_logo_' ? ' est-actif' : '' }}"
                    href="{{ path('app_admin_logo_liste') }}">{{ 'admin.logos'|trans }}</a>
                 <a class="espace-prive__lien{{ app.request.attributes.get('_route') starts with 'app_admin_message_' ? ' est-actif' : '' }}"

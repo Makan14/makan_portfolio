@@ -59,7 +59,6 @@
                                 <span class="pastille">{{ logo.categorie.libelle|trans }}</span>
                             </p>
                             <p class="carte-logo__meta">
-                                {{ 'admin.ordre'|trans }} {{ logo.position }}
                                 {% if logo.categorie.value == 'competences' %}
                                     — {{ logo.competences|length }} {{ 'admin.blocs'|trans }}
                                 {% endif %}

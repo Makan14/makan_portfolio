@@ -1,5 +1,9 @@
 # Messages de validation des formulaires (domaine « validators »).
 validation:
+    le_titre_du_diplome_est_obligatoire: "Le nom du diplôme ou certification est obligatoire."
+    le_lien_du_diplome_doit_etre_valide: "Le lien doit être une adresse web complète."
+    image_diplome_formats: "Envoyez une image PNG, JPG ou WebP."
+    image_diplome_taille: "L’image ne doit pas dépasser 6 Mo."
     le_titre_du_bloc_est_obligatoire: "Le titre du bloc est obligatoire."
     la_description_est_obligatoire: "La description est obligatoire."
     le_libelle_du_lien_est_obligatoire: "Le libellé du lien est obligatoire."

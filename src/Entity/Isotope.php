@@ -43,9 +43,14 @@ class Isotope
     #[ORM\ManyToMany(targetEntity: Projet::class, mappedBy: 'isotopes')]
     private Collection $projets;
 
+    /** @var Collection<int, Certification> */
+    #[ORM\ManyToMany(targetEntity: Certification::class, mappedBy: 'isotopes')]
+    private Collection $certifications;
+
     public function __construct()
     {
         $this->projets = new ArrayCollection();
+        $this->certifications = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -93,6 +98,26 @@ class Isotope
     public function getProjets(): Collection
     {
         return $this->projets;
+    }
+
+    /** @return Collection<int, Certification> */
+    public function getCertifications(): Collection
+    {
+        return $this->certifications;
+    }
+
+    public function ajouterCertification(Certification $certification): static
+    {
+        if (!$this->certifications->contains($certification)) {
+            $this->certifications->add($certification);
+        }
+        return $this;
+    }
+
+    public function retirerCertification(Certification $certification): static
+    {
+        $this->certifications->removeElement($certification);
+        return $this;
     }
 
     /**

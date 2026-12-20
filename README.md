@@ -26,17 +26,21 @@ permettant de gérer tout le contenu sans toucher au code.
 - **Cartes projets crème** : image, nom, description, catégorie et bouton « Voir le projet ».
   L'image comme le bouton ouvrent le projet dans le même onglet.
 - **Compétences** organisées en blocs (Full-Stack, Front-end, IA et outils).
-- **Logos des compétences gérés depuis l'espace privé** : envoi d'un fichier (PNG, JPG, WebP,
-  SVG ou PDF, 8 Mo max), nom affiché, ordre, modification et suppression. Aucune icône n'est
-  codée en dur.
+- **Diplômes et certifications** affichés dans une section dédiée, filtrable par isotope, avec titre,
+  année, description, image et lien de consultation optionnel ; gestion CRUD complète dans le privé.
+- **Bibliothèque Logos centralisée** : ajout d’images pour les réseaux sociaux, les projets et les
+  compétences ; l’ordre est attribué automatiquement. Les icônes sociales et les images de projet
+  sont associées à leur section, et les logos de compétence à un ou plusieurs blocs.
 - **Envoi direct des logos depuis la fiche d'une compétence** : un ou plusieurs fichiers
   choisis dans l'explorateur créent aussitôt les logos et les rattachent au bloc.
 - **Textes de l'accueil modifiables** depuis l'espace privé : nom, titre (partie blanche et partie
   orange), sous-titre, libellé du bouton, titres des sections Projets, Compétences et Contact.
-- **Icônes de réseaux sociaux modifiables** : image envoyée, lien libre, ordre et visibilité.
-  Elles s'affichent en haut à gauche sur toutes les pages.
-- **Barre de navigation modifiable** : ajout, modification, ordre et suppression des liens,
-  avec ancres de la page d'accueil ou adresses complètes.
+- **Icônes de réseaux sociaux modifiables** : image envoyée, lien libre et visibilité ; leur ordre
+  d'affichage est attribué automatiquement. Elles s'affichent en haut à gauche sur toutes les pages.
+- **Barre de navigation modifiable** : ajout, modification, suppression des liens ; leur ordre est
+  attribué automatiquement, avec ancres de la page d'accueil ou adresses complètes.
+- **Ordre automatique dans le back-office** : projets, blocs de compétences et isotopes sont ajoutés
+  à la fin de leur liste ; aucun numéro de position n'est demandé.
 - **Formulaire de contact** : nom de l'entreprise, email, téléphone, objet et message.
   Chaque message est enregistré en base puis envoyé par email.
 - **Multilingue** français / anglais, mémorisé en session : interface publique, espace privé,
@@ -67,7 +71,7 @@ permettant de gérer tout le contenu sans toucher au code.
 | Multilingue | Fichiers `translations/messages.fr.yaml` et `.en.yaml`, sélecteur de langue |
 | Accessibilité | Lien d'évitement, attributs ARIA, contrastes, respect de `prefers-reduced-motion` |
 | Responsive | Grilles fluides, menu mobile, tableaux transformés en fiches |
-| Qualité | 35 tests PHPUnit (entités, repositories, contrôleurs, CRUD des logos) |
+| Qualité | 60 tests PHPUnit (entités, repositories, contrôleurs, CRUD et ordres automatiques) |
 
 ## Installation sous Windows avec XAMPP
 
@@ -148,7 +152,7 @@ Puis ajouter dans `C:\Windows\System32\drivers\etc\hosts` :
 
 ## Configuration du compte administrateur
 
-L'inscription est ouverte **une seule fois**, tant qu'aucun compte n'existe :
+L'inscription est ouverte **une seule fois**, tant qu'aucun compte n'existe. Le bouton d'accès privé n'est pas affiché dans l'en-tête : ouvre directement `/connexion` pour rejoindre le back-office. Crée ton compte avant de communiquer l'adresse du site, sinon le premier visiteur pourrait s'inscrire à ta place.
 
 1. Ouvrir `http://localhost:8000/inscription`.
 2. Saisir un email et un mot de passe de **10 caractères minimum**.
@@ -214,9 +218,12 @@ portfolio/
 │  ├─ assets/css/          style.css (variables :root), espace-prive.css, fonte.css
 │  ├─ assets/js/app.js     Thème, filtres, défilement, menu mobile
 │  ├─ assets/fonte/        Polices Poppins locales (woff2)
-│  ├─ uploads/logos/       Logos des compétences (envoyés depuis l'espace privé)
-│  ├─ uploads/reseaux/     Icônes de réseaux sociaux (envoyées depuis l'espace privé)
-│  ├─ uploads/projets/     Images des projets
+│  ├─ uploads/icones-reseaux/       Icônes ajoutées dans Logos → Réseaux sociaux
+│  ├─ uploads/icones-projets/       Images ajoutées dans Logos → Projets
+│  ├─ uploads/icones-competences/   Logos ajoutés dans Logos → Compétences
+│  ├─ uploads/diplomes/             Images des diplômes et certifications
+│  ├─ uploads/reseaux/              Icônes historiques des réseaux sociaux
+│  ├─ uploads/projets/              Images historiques des projets
 │  ├─ index.php            Point d'entrée en production
 │  └─ routeur-dev.php      Point d'entrée du serveur PHP de développement
 ├─ src/
@@ -239,8 +246,8 @@ portfolio/
 Les isotopes classent uniquement les projets et alimentent les filtres de la section « Projets »
 sur l'accueil. Leur gestion apparaît **sous la liste des projets** dans **Espace privé → Projets**.
 
-1. Cliquer sur **Nouvel isotope** sous le descriptif : saisir le nom (« Data visualisation ») et
-   l'ordre d'apparition. L'adresse se calcule seule (`data-visualisation`).
+1. Cliquer sur **Nouvel isotope** sous le descriptif et saisir le nom (« Data visualisation »).
+   Son ordre d'apparition est attribué automatiquement et l'adresse se calcule seule (`data-visualisation`).
 2. **Projets → Nouveau projet / Modifier → Isotopes** : cocher un ou plusieurs isotopes.
    Les boutons de filtre et leurs compteurs apparaissent sur le site.
 3. Les compétences ne sont pas classées par isotope et ne possèdent pas de filtre.
@@ -250,7 +257,7 @@ Le bouton **Nouveau projet** est placé sous le descriptif de la page Projets, a
 | Action | Effet |
 | --- | --- |
 | Renommer | le libellé du filtre change, les projets restent rattachés |
-| Changer l'ordre | le bouton se déplace parmi les autres |
+| Ajouter un isotope | il est placé automatiquement à la fin des filtres |
 | Supprimer | le bouton disparaît, **aucun projet n'est supprimé** : les projets concernés perdent seulement cette étiquette |
 
 Notes techniques :
@@ -272,7 +279,8 @@ L'écran **Logos** centralise toutes les images du site, rangées en trois caté
 
 Un fichier PDF n'est jamais affiché dans une balise `img` : l'accueil et le back-office montrent
 alors un repère « PDF ». Le filtre **Toutes / Réseaux sociaux / Projets / Compétences** en haut de
-la liste affiche les compteurs et limite la grille à la catégorie choisie.
+la liste affiche les compteurs et limite la grille à la catégorie choisie. Pour les projets, choisir
+une image de la bibliothèque dans le formulaire du projet ; elle remplace alors son image historique.
 
 Changer la catégorie d'un fichier le déplace automatiquement dans le bon dossier, sans le
 renvoyer : ouvrir **Modifier**, choisir une autre catégorie, enregistrer.
@@ -283,13 +291,11 @@ Les logos ne sont plus écrits dans le code : ils sont envoyés depuis le back-o
 
 1. Se connecter, puis ouvrir **Logos** dans le menu de gauche (`/espace-prive/logos`).
 2. Cliquer sur **Nouveau logo**.
-3. Renseigner :
-   - **Nom affiché** : le texte écrit à droite du logo, par exemple « Symfony » ;
-   - **Fichier du logo** : PNG, JPG, WebP, SVG ou PDF, 8 Mo maximum, fond transparent conseillé ;
-   - **Ordre d'affichage** : les petits nombres passent en premier.
-4. Enregistrer. Le logo apparaît dans la liste avec son aperçu.
-5. Ouvrir **Compétences**, modifier un bloc, sélectionner un ou plusieurs logos
-   (Ctrl + clic, ou Cmd + clic sur Mac), puis enregistrer.
+3. Choisir la catégorie, saisir le nom et envoyer le fichier. La position d’affichage est calculée
+   automatiquement : aucun numéro d’ordre n’est demandé.
+4. Pour **Compétences**, sélectionner dans le formulaire un ou plusieurs blocs où afficher le logo.
+   Pour **Réseaux sociaux**, saisir aussi l’adresse à ouvrir au clic : l’icône rejoint l’en-tête.
+5. Enregistrer. Le logo apparaît dans la liste avec son aperçu.
 
 ### Envoyer des logos directement depuis une compétence
 
@@ -303,9 +309,8 @@ fichiers peuvent être sélectionnés d'un coup. À l'enregistrement :
 - les fichiers PDF sont acceptés : sur l'accueil, un repère « PDF » remplace l'image, car un
   PDF ne peut pas s'afficher dans une balise `img`.
 
-La ligne d'envoi est placée juste sous la liste **Logos affichés**, avant l'ordre d'affichage.
-Le bouton orange des formulaires s'appelle **Ajouter** dans tout l'espace privé (accueil,
-réseaux sociaux, barre de navigation, projets, compétences, logos).
+La ligne d'envoi est placée juste sous la liste **Logos affichés**. L’ordre des logos est attribué automatiquement.
+Le bouton orange affiche **Ajouter** lors d'une création et **Modifier** lors d'une modification, dans tous les formulaires de l'espace privé.
 
 ### Logos déjà présents mais invisibles
 
@@ -320,8 +325,18 @@ Points à connaître :
 
 - Supprimer un logo le retire automatiquement de tous les blocs qui l'utilisaient.
 - Modifier un logo sans envoyer de nouvelle image conserve le fichier existant.
-- Remplacer l'image d'un logo supprime proprement l'ancien fichier du dossier `public/uploads/logos`.
+- Remplacer l'image d'un logo supprime proprement l'ancien fichier du dossier correspondant à sa catégorie sous `public/uploads/icones-*`.
 - Les URL utilisent le slug du logo (`/espace-prive/logos/symfony/modifier`) : aucun identifiant numérique.
+
+## Diplômes et certifications
+
+La section **Diplômes et certifications** se trouve entre Compétences et Contact. Elle affiche toujours les entrées sous forme de cartes, filtrables par les isotopes partagés avec les projets. Les isotopes se créent et se gèrent depuis le panneau dédié de l’espace privé, accessible depuis les pages Projets et Diplômes et certifications.
+
+Depuis **Espace privé → Diplômes et certifications**, l’administrateur peut créer, modifier et supprimer
+une entrée. Le formulaire présente deux choix exclusifs côte à côte (« Diplôme » et « Certification »).
+Le bouton public indique le type choisi : « Voir le diplôme » ou « Voir la certification ». Chaque formulaire contient
+aussi le titre, l’année, la description, un lien de consultation facultatif, un ou plusieurs isotopes et l’image. Toutes les entrées enregistrées sont affichées sur le site. Cliquer sur une image ouvre le document dans un nouvel onglet. Les images PNG, JPG et WebP sont acceptées jusqu’à 6 Mo. En modification, envoyer une nouvelle image remplace et supprime
+l’ancienne ; laisser le champ vide conserve l’image existante. La position est attribuée automatiquement.
 
 ## Modifier les textes, les icônes et la navigation
 
@@ -348,8 +363,8 @@ Chaque icône possède trois informations :
 - **Icône** : PNG, JPG, WebP ou SVG, 1 Mo maximum, format carré conseillé ;
 - **Lien** : adresse libre ouverte au clic (`https://…`), validée par le formulaire.
 
-L'ordre d'affichage se règle par un nombre : les plus petits passent en premier, de gauche à
-droite. Une icône décochée « Afficher sur le site » reste enregistrée mais n'apparaît pas.
+L'ordre d'affichage est attribué automatiquement : chaque nouvelle icône arrive à la fin de la liste.
+Une icône décochée « Afficher sur le site » reste enregistrée mais n'apparaît pas.
 Les images sont rangées dans `public/uploads/reseaux`, et l'ancien fichier est supprimé
 lorsqu'une icône est remplacée ou supprimée.
 
@@ -489,7 +504,7 @@ php bin/phpunit
 Résultat attendu :
 
 ```text
-OK (57 tests, 328 assertions)
+OK (58 tests, 332 assertions)
 ```
 
 ## Cinq passes de vérification avant production
