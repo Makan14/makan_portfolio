@@ -1,8 +1,8 @@
 # Portfolio Makan Macalou
 
 Portfolio personnel développé avec **Symfony 7.4**, **PHP 8.2 ou plus**, **MySQL/MariaDB** et **Twig**.
-Le site présente les projets, les compétences et un formulaire de contact, avec un espace privé
-permettant de gérer tout le contenu sans toucher au code.
+Le site présente les projets, les compétences, les diplômes et certifications ainsi qu’un formulaire
+de contact. Un espace privé permet de gérer le contenu sans toucher au code.
 
 ## Sommaire
 
@@ -14,20 +14,19 @@ permettant de gérer tout le contenu sans toucher au code.
 6. [Structure du projet](#structure-du-projet)
 7. [Modifier les textes, les icônes et la navigation](#modifier-les-textes-les-icônes-et-la-navigation)
 8. [Tests](#tests)
-9. [Isotopes : filtres des projets](#isotopes--filtres-des-projets)
+9. [Isotopes : catégories partagées](#isotopes--catégories-partagées)
 10. [Publier le projet sur GitHub](#publier-le-projet-sur-github)
 11. [Cinq passes de vérification avant production](#cinq-passes-de-vérification-avant-production)
 
 ## Fonctionnalités
 
-- **Page d'accueil** en un seul défilement : présentation, projets, compétences, contact.
+- **Page d'accueil** en un seul défilement : présentation, projets, compétences, diplômes et certifications, contact.
 - **Bouton « Explore mon portfolio »** avec défilement animé vers la section des projets.
-- **Filtres de projets** : Tous, Front end, Back end, Full-Stack, Appli mobile, avec compteurs.
+- **Filtres dynamiques** pour les projets et les diplômes/certifications : catégories partagées gérées depuis le back-office, avec compteurs.
 - **Cartes projets crème** : image, nom, description, catégorie et bouton « Voir le projet ».
   L'image comme le bouton ouvrent le projet dans le même onglet.
 - **Compétences** organisées en blocs (Full-Stack, Front-end, IA et outils).
-- **Diplômes et certifications** affichés dans une section dédiée, filtrable par isotope, avec titre,
-  année, description, image et lien de consultation optionnel ; gestion CRUD complète dans le privé.
+- **Diplômes et certifications** affichés après les compétences, filtrables avec les mêmes isotopes que les projets ; titre, année, description, image et lien de consultation facultatif. Le bouton indique le type choisi et ouvre le lien fourni ou l’image du document.
 - **Bibliothèque Logos centralisée** : ajout d’images pour les réseaux sociaux, les projets et les
   compétences ; l’ordre est attribué automatiquement. Les icônes sociales et les images de projet
   sont associées à leur section, et les logos de compétence à un ou plusieurs blocs.
@@ -39,15 +38,13 @@ permettant de gérer tout le contenu sans toucher au code.
   d'affichage est attribué automatiquement. Elles s'affichent en haut à gauche sur toutes les pages.
 - **Barre de navigation modifiable** : ajout, modification, suppression des liens ; leur ordre est
   attribué automatiquement, avec ancres de la page d'accueil ou adresses complètes.
-- **Ordre automatique dans le back-office** : projets, blocs de compétences et isotopes sont ajoutés
-  à la fin de leur liste ; aucun numéro de position n'est demandé.
+- **Ordre automatique dans le back-office** : projets, blocs de compétences, isotopes et diplômes/certifications sont ajoutés à la fin de leur liste ; aucun numéro de position n'est demandé.
 - **Formulaire de contact** : nom de l'entreprise, email, téléphone, objet et message.
   Chaque message est enregistré en base puis envoyé par email.
 - **Multilingue** français / anglais, mémorisé en session : interface publique, espace privé,
   libellés de formulaires, messages de validation, confirmations et emails sont traduits.
 - **Thème sombre et thème clair**, mémorisé dans le navigateur.
-- **Espace privé** complet : textes de l'accueil, réseaux sociaux, navigation, projets,
-  compétences, logos, messages, compte.
+- **Espace privé** complet : textes de l'accueil, réseaux sociaux, navigation, projets, compétences, diplômes/certifications, isotopes partagés, logos, messages et compte.
 - **Responsive** : ordinateur, tablette et téléphone.
 
 ### Règles respectées sur les URL
@@ -63,7 +60,7 @@ permettant de gérer tout le contenu sans toucher au code.
 | Domaine | Mise en œuvre dans ce projet |
 | --- | --- |
 | Architecture MVC | Contrôleurs, entités Doctrine, repositories, formulaires Symfony, templates Twig |
-| Modélisation | Quatre entités reliées à une base MySQL, migration versionnée |
+| Modélisation | Entités Doctrine et relations plusieurs-à-plusieurs versionnées par migrations |
 | Sécurité | Hachage des mots de passe, pare-feu Symfony, jetons CSRF sur chaque formulaire |
 | Validation | Contraintes sur les entités, messages d'erreur en français |
 | Upload de fichiers | Service `EnvoiImage` : nom aléatoire, remplacement et suppression (projets et logos) |
@@ -71,7 +68,7 @@ permettant de gérer tout le contenu sans toucher au code.
 | Multilingue | Fichiers `translations/messages.fr.yaml` et `.en.yaml`, sélecteur de langue |
 | Accessibilité | Lien d'évitement, attributs ARIA, contrastes, respect de `prefers-reduced-motion` |
 | Responsive | Grilles fluides, menu mobile, tableaux transformés en fiches |
-| Qualité | 60 tests PHPUnit (entités, repositories, contrôleurs, CRUD et ordres automatiques) |
+| Qualité | Tests PHPUnit couvrant les entités, repositories, contrôleurs, CRUD, filtres et ordres automatiques |
 
 ## Installation sous Windows avec XAMPP
 
@@ -241,31 +238,30 @@ portfolio/
 └─ translations/           messages.fr.yaml, messages.en.yaml
 ```
 
-## Isotopes : filtres des projets
+## Isotopes : catégories partagées
 
-Les isotopes classent uniquement les projets et alimentent les filtres de la section « Projets »
-sur l'accueil. Leur gestion apparaît **sous la liste des projets** dans **Espace privé → Projets**.
+Les isotopes sont des catégories communes aux projets et aux diplômes/certifications. Ils alimentent
+les filtres des deux sections publiques ; chaque entrée peut être associée à une ou plusieurs catégories.
 
-1. Cliquer sur **Nouvel isotope** sous le descriptif et saisir le nom (« Data visualisation »).
-   Son ordre d'apparition est attribué automatiquement et l'adresse se calcule seule (`data-visualisation`).
-2. **Projets → Nouveau projet / Modifier → Isotopes** : cocher un ou plusieurs isotopes.
-   Les boutons de filtre et leurs compteurs apparaissent sur le site.
-3. Les compétences ne sont pas classées par isotope et ne possèdent pas de filtre.
+La gestion CRUD des isotopes est accessible depuis **Espace privé → Projets** et
+**Espace privé → Diplômes et certifications**. Dans chaque écran, le panneau **Isotopes** permet
+d’ajouter, modifier ou supprimer une catégorie. Son ordre est attribué automatiquement.
 
-Le bouton **Nouveau projet** est placé sous le descriptif de la page Projets, aligné à gauche.
+Dans le formulaire d’un projet ou d’un diplôme/certification, cochez une ou plusieurs catégories.
+Les cases sont alimentées par les isotopes existants. La migration `Version20261211010000` ajoute
+les catégories de départ **Front end**, **Back end** et **IA** si elles n’existent pas déjà.
 
-| Action | Effet |
-| --- | --- |
-| Renommer | le libellé du filtre change, les projets restent rattachés |
-| Ajouter un isotope | il est placé automatiquement à la fin des filtres |
-| Supprimer | le bouton disparaît, **aucun projet n'est supprimé** : les projets concernés perdent seulement cette étiquette |
+Supprimer un isotope ne supprime aucun projet ni diplôme/certification : les éléments associés
+perdent seulement cette étiquette. Les compteurs du panneau d’administration indiquent son utilisation.
 
 Notes techniques :
 
-- entité `App\Entity\Isotope` (table `isotope`) et relation plusieurs-à-plusieurs `projet_isotope` ;
-- filtre `?isotope=` pour les projets ;
-- la migration `Version20261207031133` renomme les catégories de projets en isotopes et
-  `Version20261207040000` retire leur association aux compétences.
+- entité `App\Entity\Isotope` (table `isotope`) ;
+- relations plusieurs-à-plusieurs `projet_isotope` et `certification_isotope` ;
+- migrations `Version20261207031133` et `Version20261207040000` pour la transition des catégories historiques de projets ;
+- migration `Version20261209010000` pour les tables des diplômes/certifications et leur relation aux isotopes ;
+- migration `Version20261210010000` pour le type diplôme/certification ;
+- migration `Version20261211010000` pour les catégories par défaut.
 
 ## Gérer les fichiers images (écran Logos)
 
@@ -330,13 +326,12 @@ Points à connaître :
 
 ## Diplômes et certifications
 
-La section **Diplômes et certifications** se trouve entre Compétences et Contact. Elle affiche toujours les entrées sous forme de cartes, filtrables par les isotopes partagés avec les projets. Les isotopes se créent et se gèrent depuis le panneau dédié de l’espace privé, accessible depuis les pages Projets et Diplômes et certifications.
+La section **Diplômes et certifications** se trouve entre Compétences et Contact. Elle affiche toujours les entrées sous forme de cartes, filtrables par les isotopes partagés avec les projets. Le panneau de gestion des isotopes est disponible dans les espaces privés Projets et Diplômes et certifications.
 
 Depuis **Espace privé → Diplômes et certifications**, l’administrateur peut créer, modifier et supprimer
-une entrée. Le formulaire présente deux choix exclusifs côte à côte (« Diplôme » et « Certification »).
-Le bouton public indique le type choisi : « Voir le diplôme » ou « Voir la certification ». Chaque formulaire contient
-aussi le titre, l’année, la description, un lien de consultation facultatif, un ou plusieurs isotopes et l’image. Toutes les entrées enregistrées sont affichées sur le site. Cliquer sur une image ouvre le document dans un nouvel onglet. Les images PNG, JPG et WebP sont acceptées jusqu’à 6 Mo. En modification, envoyer une nouvelle image remplace et supprime
-l’ancienne ; laisser le champ vide conserve l’image existante. La position est attribuée automatiquement.
+une entrée. Le formulaire présente deux choix exclusifs côte à côte (« Diplôme » et « Certification »), puis le titre, l’année, la description, les isotopes sous forme de cases à cocher, un lien de consultation facultatif et l’image. Les catégories disponibles sont partagées avec les projets et s’ajoutent depuis le panneau Isotopes de cet espace privé.
+
+Toutes les entrées enregistrées sont affichées sur le site. Le bouton public indique le type choisi : « Voir le diplôme » ou « Voir la certification ». Il ouvre le lien de consultation renseigné ou, à défaut, l’image du document ; cliquer sur l’image l’ouvre aussi dans un nouvel onglet. Les images PNG, JPG et WebP sont acceptées jusqu’à 6 Mo. En modification, envoyer une nouvelle image remplace et supprime l’ancienne ; laisser le champ vide conserve l’image existante. L’ordre d’affichage est attribué automatiquement.
 
 ## Modifier les textes, les icônes et la navigation
 
@@ -501,11 +496,7 @@ Puis lancer la suite :
 php bin/phpunit
 ```
 
-Résultat attendu :
-
-```text
-OK (58 tests, 332 assertions)
-```
+La sortie doit se terminer par `OK`. Le nombre de tests et d’assertions dépend de la version du projet.
 
 ## Cinq passes de vérification avant production
 
