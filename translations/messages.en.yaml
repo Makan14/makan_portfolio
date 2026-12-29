@@ -309,6 +309,7 @@ champ:
     categorie_fichier: "Category"
     categorie_fichier_aide: "The part of the site this file is meant for. The accepted formats depend on it."
     nom_de_l_isotope: "Isotope name"
+    nom_de_la_categorie: "Category name"
     exemple_data_visualisation: "Example: Data visualisation"
     ce_nom_apparait_sur_les_boutons_de_filtre: "This name appears on the site filter buttons."
     ordre_d_affichage_filtre: "Display order"

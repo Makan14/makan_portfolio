@@ -59,6 +59,14 @@
     text-decoration: underline;
 }
 
+.formulaire__actions--isotope {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: var(--espace-s);
+}
+
 /* -------------------------------------------------------------------------
    2. Structure de l'espace privé
    ------------------------------------------------------------------------- */

@@ -29,6 +29,12 @@ class IsotopeAdminTest extends WebTestCase
         self::assertSelectorExists('.panneau-isotopes .bouton-principal');
         self::assertSelectorExists('.entete-section__action');
 
+        $client->request('GET', '/espace-prive/isotopes/nouvelle?retour=certifications');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a.espace-prive__lien.est-actif[href="/espace-prive/diplomes"]');
+        self::assertSelectorNotExists('a.espace-prive__lien.est-actif[href="/espace-prive/competences"]');
+        self::assertSelectorTextContains('label[for="isotope_nom"]', 'Nom de la catégorie');
+
         $client->request('GET', '/espace-prive/competences');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.panneau-isotopes');

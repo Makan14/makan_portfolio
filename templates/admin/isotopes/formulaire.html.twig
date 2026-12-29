@@ -10,7 +10,6 @@
             </h1>
             <p class="entete-section__texte">{{ 'admin.isotope_texte'|trans }}</p>
         </div>
-        <a class="lien-action" href="{{ path(retour_isotopes == 'certifications' ? 'app_admin_certification_liste' : 'app_admin_projet_liste') }}#gestion-isotopes">{{ 'admin.retour_a_la_liste'|trans }}</a>
     </header>
 
     <div class="panneau">
@@ -18,10 +17,11 @@
             {{ form_errors(formulaire) }}
             {{ form_row(formulaire.nom) }}
 
-            <div class="formulaire__actions">
+            <div class="formulaire__actions formulaire__actions--isotope">
                 <button type="submit" class="bouton-principal">
                     {{ mode == 'creation' ? 'admin.enregistrer'|trans : 'admin.modifier'|trans }}
                 </button>
+                <a class="lien-action" href="{{ path(retour_isotopes == 'certifications' ? 'app_admin_certification_liste' : 'app_admin_projet_liste') }}#gestion-isotopes">{{ 'admin.retour_a_la_liste'|trans }}</a>
             </div>
         {{ form_end(formulaire) }}
     </div>
